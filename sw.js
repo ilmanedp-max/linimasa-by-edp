@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linimasa-pwa-v1';
+const CACHE_NAME = 'linimasa-pwa-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => cached);
-      return cached || network;
+      return network || cached;
     })
   );
 });

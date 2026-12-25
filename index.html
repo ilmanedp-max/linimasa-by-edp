@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#141414" id="metaThemeColor" />
+<meta name="theme-color" content="#131314" id="metaThemeColor" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Linimasa" />
@@ -35,8 +35,8 @@
     --line-connector: #494c52;
     --danger: #f28b82;
     --success: #81c995;
-    --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-    --map-overlay-bg: rgba(24, 25, 28, 0.88);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+    --map-overlay-bg: rgba(24, 25, 28, 0.92);
     --map-overlay-fg: #f1f3f4;
     --sheet-radius: 22px;
     --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -62,8 +62,8 @@
     --line-connector: #c4c7c5;
     --danger: #d93025;
     --success: #188038;
-    --shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-    --map-overlay-bg: rgba(255, 255, 255, 0.94);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    --map-overlay-bg: rgba(255, 255, 255, 0.96);
     --map-overlay-fg: #1f1f1f;
   }
 
@@ -76,7 +76,6 @@
     overflow: hidden;
   }
 
-  /* App shell: mobile full-bleed, centered phone-or-tablet-friendly frame on desktop */
   .app-shell {
     position: relative;
     display: flex;
@@ -122,15 +121,13 @@
     cursor: pointer;
     transition: background 0.15s ease, transform 0.1s ease;
     padding: 0;
+    flex-shrink: 0;
   }
   .icon-btn:hover { background: var(--bg-btn-hover); }
   .icon-btn:active { transform: scale(0.95); }
   .icon-btn.ghost { background: transparent; }
   .icon-btn.ghost:hover { background: var(--bg-btn); }
-  .icon-btn.active {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
+  .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
   .icon-btn svg { width: 20px; height: 20px; display: block; }
 
   /* Tabs */
@@ -188,7 +185,6 @@
     display: flex;
     flex-direction: column;
   }
-
   .view-panel {
     display: none;
     width: 100%;
@@ -213,7 +209,7 @@
   .map-wrap {
     position: relative;
     flex: 1;
-    min-height: 180px;
+    min-height: 210px;
     width: 100%;
     background: #102a43;
     z-index: 1;
@@ -223,20 +219,100 @@
     height: 100%;
     background: #0d2137;
   }
+
+  /* Floating Map Search Box */
+  .map-search-wrap {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 64px;
+    z-index: 440;
+    max-width: 420px;
+  }
+  .map-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--map-overlay-bg);
+    color: var(--map-overlay-fg);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    padding: 0 10px 0 14px;
+    height: 42px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.42);
+    backdrop-filter: blur(8px);
+  }
+  .map-search-bar svg { width: 18px; height: 18px; color: var(--text-secondary); flex-shrink: 0; }
+  .map-search-bar input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--map-overlay-fg);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .map-search-bar input::placeholder { color: var(--text-secondary); }
+  .map-search-clear {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-search-clear.show { display: inline-flex; }
+  .map-search-results {
+    display: none;
+    margin-top: 6px;
+    background: var(--map-overlay-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    max-height: 240px;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  .map-search-results.open { display: block; }
+  .msr-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: none;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--map-overlay-fg);
+    font-family: var(--font-sans);
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .msr-item:last-child { border-bottom: none; }
+  .msr-item:hover { background: var(--accent-soft); }
+  .msr-title { font-size: 13.5px; font-weight: 500; line-height: 1.25; }
+  .msr-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; line-height: 1.3; }
+  .msr-empty { padding: 12px; font-size: 12.5px; color: var(--text-secondary); text-align: center; }
+
   /* Pick-pin banner overlay */
   .pick-banner {
     display: none;
     position: absolute;
-    top: 10px;
+    top: 62px;
     left: 12px;
-    right: 60px;
-    z-index: 450;
+    right: 64px;
+    max-width: 420px;
+    z-index: 435;
     background: var(--map-overlay-bg);
     color: var(--map-overlay-fg);
-    border: 1px solid var(--accent);
+    border: 1.5px solid var(--accent);
     border-radius: 12px;
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: 12.5px;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -252,23 +328,77 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    flex-shrink: 0;
   }
+
+  /* Floating Map Place Preview Card (when clicking real map spot) */
+  .map-place-card {
+    display: none;
+    position: absolute;
+    left: 12px;
+    right: 64px;
+    bottom: 24px;
+    max-width: 400px;
+    z-index: 445;
+    background: var(--map-overlay-bg);
+    color: var(--map-overlay-fg);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  .map-place-card.open { display: block; }
+  .mpc-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .mpc-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mpc-badge svg { width: 17px; height: 17px; }
+  .mpc-info { flex: 1; min-width: 0; }
+  .mpc-name { font-size: 14.5px; font-weight: 500; line-height: 1.25; }
+  .mpc-addr { font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mpc-coords { font-size: 11px; color: var(--accent); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .mpc-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .mpc-actions button {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .mpc-btn-add { flex: 1; background: var(--accent); color: #062126; }
+  .mpc-btn-close { background: var(--bg-btn); color: var(--text-primary); }
 
   /* Floating map buttons */
   .map-fab-top {
     position: absolute;
-    top: 14px;
+    top: 12px;
     right: 12px;
-    z-index: 420;
+    z-index: 430;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
   .map-fab-bottom {
     position: absolute;
-    bottom: 18px;
+    bottom: 24px;
     right: 12px;
-    z-index: 420;
+    z-index: 430;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
   .map-circle-btn {
     width: 42px;
@@ -281,20 +411,16 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.42);
     backdrop-filter: blur(6px);
   }
   .map-circle-btn:hover { filter: brightness(1.1); }
-  .map-circle-btn.active {
-    background: var(--accent);
-    color: #072227;
-  }
+  .map-circle-btn.active { background: var(--accent); color: #072227; }
   .map-circle-btn svg { width: 20px; height: 20px; }
 
-  /* Hide default Leaflet attribution clutter gently while keeping accessible */
   .leaflet-control-attribution {
     font-size: 9px !important;
-    background: rgba(0,0,0,0.45) !important;
+    background: rgba(0,0,0,0.48) !important;
     color: #d0d4da !important;
     padding: 1px 4px !important;
   }
@@ -337,6 +463,21 @@
     border-color: #7de3eb;
     box-shadow: 0 0 0 4px rgba(125,227,235,0.4), 0 4px 12px rgba(0,0,0,0.65);
   }
+  /* Temporary preview red/cyan pin on map click */
+  .preview-pin {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ea4335;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 6px rgba(234,67,53,0.28), 0 4px 12px rgba(0,0,0,0.55);
+    animation: pulsePin 1.6s infinite;
+  }
+  @keyframes pulsePin {
+    0% { box-shadow: 0 0 0 0 rgba(234,67,53,0.5), 0 4px 12px rgba(0,0,0,0.55); }
+    70% { box-shadow: 0 0 0 12px rgba(234,67,53,0), 0 4px 12px rgba(0,0,0,0.55); }
+    100% { box-shadow: 0 0 0 0 rgba(234,67,53,0), 0 4px 12px rgba(0,0,0,0.55); }
+  }
   .mode-badge-map {
     width: 22px;
     height: 22px;
@@ -360,7 +501,7 @@
     margin-top: -16px;
     display: flex;
     flex-direction: column;
-    height: 48%;
+    height: 46%;
     min-height: 150px;
     max-height: 88%;
     box-shadow: 0 -6px 24px rgba(0,0,0,0.42);
@@ -429,27 +570,10 @@
     color: var(--text-secondary);
     min-width: 0;
   }
-  .stat-item svg {
-    width: 20px;
-    height: 20px;
-    color: var(--text-primary);
-    flex-shrink: 0;
-  }
-  .stat-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-    white-space: nowrap;
-  }
-  .stat-text strong {
-    font-weight: 400;
-    color: var(--text-secondary);
-    font-size: 12.5px;
-  }
-  .stat-text span {
-    color: var(--text-secondary);
-    font-size: 12px;
-  }
+  .stat-item svg { width: 20px; height: 20px; color: var(--text-primary); flex-shrink: 0; }
+  .stat-text { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+  .stat-text strong { font-weight: 400; color: var(--text-secondary); font-size: 12.5px; }
+  .stat-text span { color: var(--text-secondary); font-size: 12px; }
 
   /* Timeline List */
   .timeline-scroll {
@@ -458,11 +582,7 @@
     padding: 8px 0 88px;
     -webkit-overflow-scrolling: touch;
   }
-  .timeline-empty {
-    padding: 36px 24px;
-    text-align: center;
-    color: var(--text-secondary);
-  }
+  .timeline-empty { padding: 36px 24px; text-align: center; color: var(--text-secondary); }
   .timeline-empty p { margin: 8px 0 16px; font-size: 14px; }
 
   .tl-row {
@@ -486,8 +606,7 @@
     align-self: stretch;
     flex-shrink: 0;
   }
-  .tl-node-col::before,
-  .tl-node-col::after {
+  .tl-node-col::before, .tl-node-col::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -519,11 +638,7 @@
     border: 1.5px solid var(--text-primary);
     color: var(--text-primary);
   }
-
-  .tl-body {
-    flex: 1;
-    min-width: 0;
-  }
+  .tl-body { flex: 1; min-width: 0; }
   .tl-title {
     font-size: 15.5px;
     font-weight: 500;
@@ -541,11 +656,7 @@
     text-overflow: ellipsis;
     line-height: 1.35;
   }
-  .tl-time {
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin-top: 1px;
-  }
+  .tl-time { font-size: 13px; color: var(--text-secondary); margin-top: 1px; }
 
   /* Main Edit Pencil FAB */
   .main-fab {
@@ -570,19 +681,9 @@
   .main-fab:active { transform: scale(0.95); }
   .main-fab svg { width: 22px; height: 22px; }
 
-  /* Secondary Tabs (Perjalanan, Insight, Tempat) */
-  .scroll-view {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 16px 96px;
-  }
-  .chip-row {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 10px;
-    scrollbar-width: none;
-  }
+  /* Secondary Tabs */
+  .scroll-view { flex: 1; overflow-y: auto; padding: 14px 16px 96px; }
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
   .chip-row::-webkit-scrollbar { display: none; }
   .chip {
     flex: 0 0 auto;
@@ -596,11 +697,7 @@
     cursor: pointer;
     font-family: var(--font-sans);
   }
-  .chip.active {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border-color: var(--accent);
-  }
+  .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
   .search-input {
     width: 100%;
     padding: 11px 14px;
@@ -615,49 +712,40 @@
   }
   .search-input:focus { border-color: var(--accent); }
 
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 10px;
-  }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
   .card-clickable { cursor: pointer; transition: border-color 0.15s ease; }
   .card-clickable:hover { border-color: var(--accent); }
 
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .kpi-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
-  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
   .kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
   .kpi-value { font-size: 20px; font-weight: 500; color: var(--text-primary); }
   .kpi-sub { font-size: 12px; color: var(--accent); margin-top: 2px; }
 
-  .chart-box {
-    position: relative;
-    height: 220px;
-    width: 100%;
-    margin-top: 8px;
-  }
+  .chart-box { position: relative; height: 220px; width: 100%; margin-top: 8px; }
+  .section-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 8px; }
 
-  .section-label {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin: 14px 0 8px;
+  /* Layer Selector Grid */
+  .layer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
+  .layer-opt {
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text-primary);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .layer-opt.active { border-color: var(--accent); background: var(--accent-soft); }
+  .layer-opt strong { display: block; font-size: 14px; font-weight: 500; }
+  .layer-opt span { display: block; font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
 
-  /* Modals & Popovers */
+  /* Modals */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -683,26 +771,10 @@
     padding: 18px 18px 24px;
     box-shadow: var(--shadow);
   }
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .modal-title {
-    font-size: 18px;
-    font-weight: 500;
-    margin: 0;
-  }
-  .field {
-    margin-bottom: 12px;
-  }
-  .field label {
-    display: block;
-    font-size: 12.5px;
-    color: var(--text-secondary);
-    margin-bottom: 5px;
-  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-title { font-size: 18px; font-weight: 500; margin: 0; }
+  .field { margin-bottom: 12px; position: relative; }
+  .field label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 5px; }
   .field input, .field select, .field textarea {
     width: 100%;
     padding: 10px 12px;
@@ -714,19 +786,9 @@
     font-size: 14px;
     outline: none;
   }
-  .field input:focus, .field select:focus, .field textarea:focus {
-    border-color: var(--accent);
-  }
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .btn-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 16px; }
   .btn {
     flex: 1;
     border: none;
@@ -741,25 +803,18 @@
     justify-content: center;
     gap: 6px;
   }
-  .btn-primary {
-    background: var(--accent);
-    color: #062126;
-  }
-  .btn-secondary {
-    background: var(--bg-btn);
-    color: var(--text-primary);
-  }
-  .btn-danger {
-    background: rgba(242, 139, 130, 0.16);
-    color: var(--danger);
+  .btn-primary { background: var(--accent); color: #062126; }
+  .btn-secondary { background: var(--bg-btn); color: var(--text-primary); }
+  .btn-danger { background: rgba(242, 139, 130, 0.16); color: var(--danger); }
+
+  .geo-hint {
+    font-size: 11.5px;
+    color: var(--accent);
+    margin-top: 4px;
+    min-height: 15px;
   }
 
-  /* Dropdown Menu */
-  .menu-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
+  .menu-list { display: flex; flex-direction: column; gap: 2px; }
   .menu-item {
     width: 100%;
     border: none;
@@ -780,24 +835,9 @@
   .menu-item svg { width: 20px; height: 20px; flex-shrink: 0; }
 
   /* Calendar Grid */
-  .cal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-    text-align: center;
-  }
-  .cal-dow {
-    font-size: 11px;
-    color: var(--text-secondary);
-    padding: 4px 0;
-    font-weight: 500;
-  }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-dow { font-size: 11px; color: var(--text-secondary); padding: 4px 0; font-weight: 500; }
   .cal-day {
     height: 40px;
     border-radius: 50%;
@@ -813,11 +853,7 @@
     justify-content: center;
   }
   .cal-day:hover { background: var(--bg-btn); }
-  .cal-day.selected {
-    background: var(--accent);
-    color: #062126;
-    font-weight: 700;
-  }
+  .cal-day.selected { background: var(--accent); color: #062126; font-weight: 700; }
   .cal-day.has-data::after {
     content: "";
     position: absolute;
@@ -850,11 +886,9 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* Responsive desktop side-by-side layout */
+  /* Desktop split layout */
   @media (min-width: 900px) {
-    .tanggal-layout {
-      flex-direction: row-reverse;
-    }
+    .tanggal-layout { flex-direction: row-reverse; }
     .bottom-sheet {
       width: 410px;
       height: 100% !important;
@@ -880,7 +914,7 @@
   <header class="top-bar">
     <h1 class="top-title">Linimasa</h1>
     <div class="top-actions">
-      <button class="icon-btn" id="btnCloudToggle" title="Mode Pencadangan Lokal">
+      <button class="icon-btn" id="btnCloudToggle" title="Status Penyimpanan Lokal">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 2l20 20"/>
           <path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/>
@@ -908,15 +942,9 @@
       </svg>
       <span>Tanggal</span>
     </button>
-    <button class="tab-btn" data-tab="perjalanan" role="tab" aria-selected="false">
-      <span>Perjalanan</span>
-    </button>
-    <button class="tab-btn" data-tab="insight" role="tab" aria-selected="false">
-      <span>Insight</span>
-    </button>
-    <button class="tab-btn" data-tab="tempat" role="tab" aria-selected="false">
-      <span>Tempat</span>
-    </button>
+    <button class="tab-btn" data-tab="perjalanan" role="tab" aria-selected="false"><span>Perjalanan</span></button>
+    <button class="tab-btn" data-tab="insight" role="tab" aria-selected="false"><span>Insight</span></button>
+    <button class="tab-btn" data-tab="tempat" role="tab" aria-selected="false"><span>Tempat</span></button>
   </nav>
 
   <!-- Views -->
@@ -927,13 +955,45 @@
         <div class="map-wrap">
           <div id="map"></div>
 
+          <!-- Floating Live Map Search -->
+          <div class="map-search-wrap">
+            <div class="map-search-bar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="mapSearchInput" placeholder="Cari tempat (Indomaret, SPBU, Puskesmas...)" autocomplete="off" />
+              <button type="button" class="map-search-clear" id="btnMapSearchClear" title="Hapus pencarian">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="map-search-results" id="mapSearchResults"></div>
+          </div>
+
+          <!-- Banner when actively picking coordinate to edit/add -->
           <div class="pick-banner" id="pickBanner">
-            <span>Ketuk peta untuk menandai titik lokasi baru</span>
+            <span id="pickBannerText">Ketuk titik di peta — nama lokasi terisi otomatis</span>
             <button id="btnCancelPick">Batal</button>
           </div>
 
+          <!-- Floating Google-Maps-Style Place Preview Card -->
+          <div class="map-place-card" id="mapPlaceCard">
+            <div class="mpc-head">
+              <div class="mpc-badge" id="mpcBadge"></div>
+              <div class="mpc-info">
+                <div class="mpc-name" id="mpcName">Memuat nama lokasi...</div>
+                <div class="mpc-addr" id="mpcAddr">Mencari alamat dari peta...</div>
+                <div class="mpc-coords" id="mpcCoords"></div>
+              </div>
+            </div>
+            <div class="mpc-actions">
+              <button type="button" class="mpc-btn-add" id="mpcBtnAdd">+ Tambah ke Linimasa</button>
+              <button type="button" class="mpc-btn-close" id="mpcBtnClose">Tutup</button>
+            </div>
+          </div>
+
+          <!-- Map Floating Controls -->
           <div class="map-fab-top">
-            <button class="map-circle-btn" id="btnMapAddPin" title="Tambah Pin Manual di Peta">
+            <button class="map-circle-btn" id="btnMapAddPin" title="Mode Pilih Lokasi di Peta">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
               </svg>
@@ -946,7 +1006,7 @@
           </div>
 
           <div class="map-fab-bottom">
-            <button class="map-circle-btn" id="btnMapLayer" title="Ganti Lapisan Peta">
+            <button class="map-circle-btn" id="btnMapLayer" title="Pilih Lapisan Peta">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
               </svg>
@@ -974,7 +1034,6 @@
           </div>
 
           <div class="stats-bar" id="statsBar"></div>
-
           <div class="timeline-scroll" id="timelineList"></div>
         </aside>
       </div>
@@ -1044,6 +1103,37 @@
   </button>
 </div>
 
+<!-- Layer Picker Modal -->
+<div class="modal-backdrop" id="layerModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Jenis Peta</h2>
+      <button class="icon-btn ghost" data-close="layerModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="layer-grid" id="layerGrid">
+      <button type="button" class="layer-opt" data-layer="google_hybrid">
+        <strong>Google Satelit Asli</strong>
+        <span>Citra satelit + label POI lengkap (Indomaret, SPBU, jalan)</span>
+      </button>
+      <button type="button" class="layer-opt" data-layer="google_roadmap">
+        <strong>Google Maps Jalan</strong>
+        <span>Tampilan peta standar Google dengan ikon tempat asli</span>
+      </button>
+      <button type="button" class="layer-opt" data-layer="satellite">
+        <strong>Esri Satelit Hibrid</strong>
+        <span>Citra satelit tajam + jalur jalan &amp; nama wilayah</span>
+      </button>
+      <button type="button" class="layer-opt" data-layer="dark">
+        <strong>Peta Gelap</strong>
+        <span>Tampilan gelap minimalis yang nyaman di malam hari</span>
+      </button>
+    </div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-top:12px;line-height:1.45">
+      Tip: Di hosting GitHub Pages Anda, mode <strong>Google Satelit Asli</strong> &amp; <strong>Google Maps Jalan</strong> menampilkan label Indomaret, SPBU, dan tempat asli. Ketuk titik mana saja di peta untuk mendeteksi nama lokasi secara otomatis.
+    </div>
+  </div>
+</div>
+
 <!-- Calendar Modal -->
 <div class="modal-backdrop" id="calendarModal">
   <div class="modal-box">
@@ -1074,13 +1164,13 @@
       <button class="icon-btn ghost" data-close="fabModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="menu-list">
-      <button class="menu-item" id="actAddVisit">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span>Tambah Kunjungan (Titik Lokasi)</span>
-      </button>
       <button class="menu-item" id="actPickOnMap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-        <span>Ketuk Peta untuk Tambah Pin Manual</span>
+        <span>Ketuk Peta (Deteksi Nama Lokasi Otomatis)</span>
+      </button>
+      <button class="menu-item" id="actAddVisit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Tambah Kunjungan / Cari Tempat</span>
       </button>
       <button class="menu-item" id="actAddTrip">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
@@ -1100,12 +1190,14 @@
     <form id="visitForm">
       <input type="hidden" id="visitId" />
       <div class="field">
-        <label for="visitName">Nama Tempat</label>
-        <input id="visitName" required placeholder="Contoh: Kantorpos Lasehao" />
+        <label for="visitName">Nama Tempat (ketik untuk cari otomatis di peta)</label>
+        <input id="visitName" required placeholder="Contoh: Indomaret Tongkuno" autocomplete="off" />
+        <div class="geo-hint" id="visitGeoHint"></div>
+        <div class="map-search-results" id="visitSearchResults" style="margin-top:4px"></div>
       </div>
       <div class="field">
         <label for="visitAddress">Alamat Lengkap</label>
-        <input id="visitAddress" placeholder="Contoh: Jl. Poros Ra - Lho, Muna" />
+        <input id="visitAddress" placeholder="Otomatis terisi saat memilih dari peta" />
       </div>
       <div class="field-row">
         <div class="field">
@@ -1136,7 +1228,7 @@
         </div>
       </div>
       <button type="button" class="btn btn-secondary" id="btnPickCoordFromForm" style="width:100%;margin-bottom:6px">
-        Pilih Koordinat Langsung di Peta
+        Pilih / Deteksi Ulang Langsung di Peta
       </button>
       <div class="btn-row">
         <button type="button" class="btn btn-secondary" data-close="visitModal">Batal</button>
@@ -1212,9 +1304,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         <span id="menuThemeLabel">Tema: Mengikuti Sistem</span>
       </button>
-      <button class="menu-item" id="menuLayerCycle">
+      <button class="menu-item" id="menuLayerOpen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        <span id="menuLayerLabel">Peta: Satelit (Hibrid)</span>
+        <span id="menuLayerLabel">Peta: Google Satelit Asli</span>
       </button>
       <button class="menu-item" id="menuExportJson">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1233,7 +1325,7 @@
   </div>
 </div>
 
-<!-- Cloud Info / Confirm Modal -->
+<!-- Confirm Modal -->
 <div class="modal-backdrop" id="confirmModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -1255,7 +1347,7 @@
   "use strict";
 
   const STORAGE_KEY = "linimasa_pwa_data_v1";
-  const PREFS_KEY = "linimasa_pwa_prefs_v1";
+  const PREFS_KEY = "linimasa_pwa_prefs_v2";
   const DEFAULT_DATE = "2026-12-18";
 
   const DAYS_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -1276,6 +1368,13 @@
     motor: { label: "Bersepeda motor", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5L10 10h4l2.5 3.5h2"/><path d="M12 10l2-4h3"/></svg>' },
     mobil: { label: "Mengemudi", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' },
     jalan: { label: "Berjalan kaki", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 2 2 2 4"/><path d="M9 11l3-3 4 3 2 1"/></svg>' }
+  };
+
+  const LAYER_LABELS = {
+    google_hybrid: "Google Satelit Asli",
+    google_roadmap: "Google Maps Jalan",
+    satellite: "Esri Satelit Hibrid",
+    dark: "Peta Gelap"
   };
 
   function getDefaultData() {
@@ -1311,9 +1410,7 @@
     try {
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
-    }
+    } catch (e) { return fallback; }
   }
   function saveStorage(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
@@ -1321,14 +1418,15 @@
 
   let state = {
     data: loadStorage(STORAGE_KEY, null) || getDefaultData(),
-    prefs: loadStorage(PREFS_KEY, { theme: "system", layer: "satellite" }),
+    prefs: loadStorage(PREFS_KEY, { theme: "system", layer: "google_hybrid" }),
     currentDate: DEFAULT_DATE,
     activeTab: "tanggal",
     calYear: 2026,
-    calMonth: 11, // December (0-indexed)
+    calMonth: 11,
     selectedItemId: null,
     pickMode: false,
     returnToVisitForm: false,
+    previewPlace: null,
     tripFilterMode: "all",
     placeFilterCat: "all",
     insightRange: "all",
@@ -1339,9 +1437,12 @@
   let layerGroupBase = null;
   let markersLayer = null;
   let routeLayer = null;
+  let previewMarker = null;
   let chartModes = null;
   let chartCategories = null;
-  let sheetState = 1; // 0 compact, 1 mid, 2 full
+  let sheetState = 1;
+  let mapSearchTimer = null;
+  let visitSearchTimer = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -1350,12 +1451,10 @@
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  function uid(prefix) {
-    return prefix + "_" + Math.random().toString(36).slice(2, 9);
-  }
+  function uid(prefix) { return prefix + "_" + Math.random().toString(36).slice(2, 9); }
 
   function formatDuration(mins) {
     mins = Math.round(Number(mins) || 0);
@@ -1364,28 +1463,21 @@
     const m = mins % 60;
     return m === 0 ? `${h} jam` : `${h} jam ${m} mnt`;
   }
-
   function formatKm(km) {
     const v = Number(km) || 0;
     return Number.isInteger(v) ? `${v} km` : `${v.toFixed(1).replace(".", ",")} km`;
   }
-
   function formatDateID(iso) {
-    const parts = iso.split("-").map(Number);
-    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const p = iso.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
     return `${DAYS_ID[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT_ID[d.getMonth()]} ${d.getFullYear()}`;
   }
-
   function shiftDate(iso, delta) {
-    const parts = iso.split("-").map(Number);
-    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const p = iso.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
     d.setDate(d.getDate() + delta);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-
   function haversineKm(lat1, lng1, lat2, lng2) {
     const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -1393,26 +1485,104 @@
     const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
+  function getDayItems(dateStr) { return state.data[dateStr] || []; }
+  function saveData() { saveStorage(STORAGE_KEY, state.data); }
+  function savePrefs() { saveStorage(PREFS_KEY, state.prefs); }
 
-  function getDayItems(dateStr) {
-    return state.data[dateStr] || [];
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  function saveData() {
-    saveStorage(STORAGE_KEY, state.data);
+  /* Detect Linimasa category icon from OSM place class/type or name */
+  function detectCategory(name, osmClass, osmType) {
+    const n = String(name || "").toLowerCase();
+    const t = String(osmType || "").toLowerCase();
+    const c = String(osmClass || "").toLowerCase();
+    if (/(indomaret|alfamart|alfamidi|pasar|toko|mart|mall|swalan|supermarket|minimarket|shop)/.test(n) || ["supermarket","convenience","mall","department_store","marketplace"].includes(t) || c === "shop") return "shopping";
+    if (/(spbu|pertamina|shell|pom bensin|fuel|bbm)/.test(n) || t === "fuel") return "fuel";
+    if (/(kantor ?pos|pos indonesia|jne|j&t|sicepat|anteraja|kantorpos)/.test(n) || t === "post_office") return "post";
+    if (/(puskesmas|rumah sakit|rsud|klinik|apotek|dokter|hospital|clinic|pharmacy)/.test(n) || ["hospital","clinic","doctors","pharmacy","health_post"].includes(t)) return "health";
+    if (/(warung|rm |rumah makan|restoran|cafe|kopi|bakso|ayam|soto|kedai|bakery|makan)/.test(n) || ["restaurant","cafe","fast_food","food_court","bakery"].includes(t)) return "food";
+    if (/(rumah|residence|perumahan|kos|kost|villa|home)/.test(n) || ["house","residential","apartments"].includes(t)) return "home";
+    return "other";
   }
 
-  function savePrefs() {
-    saveStorage(PREFS_KEY, state.prefs);
+  function formatCleanAddress(addr, fallback) {
+    if (!addr) return fallback || "";
+    const parts = [];
+    const road = [addr.road, addr.house_number].filter(Boolean).join(" ");
+    if (road) parts.push(road);
+    const local = addr.village || addr.suburb || addr.hamlet || addr.neighbourhood || addr.quarter;
+    if (local) parts.push(local);
+    const kec = addr.municipality || addr.city_district || addr.district;
+    if (kec) parts.push(kec);
+    const city = addr.city || addr.town || addr.county || addr.regency;
+    if (city && city !== kec) parts.push(city);
+    if (addr.state) parts.push(addr.state);
+    return parts.length ? parts.join(", ") : (fallback || "");
   }
 
-  /* Theme handling (system / dark / light) */
+  /* Reverse geocode clicked coordinate via OpenStreetMap Nominatim */
+  async function reverseGeocode(lat, lng) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1&namedetails=1&accept-language=id`;
+      const res = await fetch(url, { headers: { "Accept": "application/json" } });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const nd = data.namedetails || {};
+      const addr = data.address || {};
+      const rawName = data.name || nd["name:id"] || nd.name || addr.amenity || addr.shop || addr.building || addr.tourism || addr.road || addr.village || addr.suburb || "Titik Lokasi Dipilih";
+      const cleanAddr = formatCleanAddress(addr, data.display_name || `${lat}, ${lng}`);
+      const cat = detectCategory(rawName + " " + (data.display_name || ""), data.category || data.class, data.type);
+      return { name: rawName, address: cleanAddr, category: cat, lat, lng, resolved: true };
+    } catch (e) {
+      return {
+        name: "Titik Lokasi Baru",
+        address: `Koordinat ${lat}, ${lng}`,
+        category: "other",
+        lat,
+        lng,
+        resolved: false
+      };
+    }
+  }
+
+  /* Forward search real places (Indonesia, biased to current map view) */
+  async function searchPlacesOnline(query) {
+    if (!query || query.trim().length < 2) return [];
+    let viewboxParam = "";
+    if (map) {
+      const b = map.getBounds();
+      viewboxParam = `&viewbox=${b.getWest().toFixed(4)},${b.getNorth().toFixed(4)},${b.getEast().toFixed(4)},${b.getSouth().toFixed(4)}`;
+    }
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&countrycodes=id&addressdetails=1&namedetails=1&limit=6&accept-language=id${viewboxParam}`;
+    const res = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const items = await res.json();
+    return items.map((d) => {
+      const nd = d.namedetails || {};
+      const addr = d.address || {};
+      const name = d.name || nd["name:id"] || nd.name || (d.display_name ? d.display_name.split(",")[0] : query);
+      return {
+        name,
+        address: formatCleanAddress(addr, d.display_name),
+        category: detectCategory(name + " " + (d.display_name || ""), d.category || d.class, d.type),
+        lat: Number(Number(d.lat).toFixed(5)),
+        lng: Number(Number(d.lon).toFixed(5)),
+        resolved: true
+      };
+    });
+  }
+
+  /* Theme handling */
   const sysDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : { matches: true, addEventListener: () => {} };
   function applyTheme() {
     let resolved = state.prefs.theme;
-    if (resolved === "system") {
-      resolved = sysDarkQuery.matches ? "dark" : "light";
-    }
+    if (resolved === "system") resolved = sysDarkQuery.matches ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", resolved);
     const meta = $("metaThemeColor");
     if (meta) meta.setAttribute("content", resolved === "dark" ? "#131314" : "#ffffff");
@@ -1421,12 +1591,10 @@
     if (state.activeTab === "insight") renderInsight();
   }
   if (sysDarkQuery.addEventListener) {
-    sysDarkQuery.addEventListener("change", () => {
-      if (state.prefs.theme === "system") applyTheme();
-    });
+    sysDarkQuery.addEventListener("change", () => { if (state.prefs.theme === "system") applyTheme(); });
   }
 
-  /* Map setup with keyless ArcGIS tiles (z/y/x) */
+  /* Map setup with Google Hybrid/Roadmap + Esri fallback */
   function initMap() {
     map = L.map("map", {
       center: [-5.25, 122.65],
@@ -1439,38 +1607,86 @@
     markersLayer = L.layerGroup().addTo(map);
     applyMapLayer();
 
-    map.on("click", (e) => {
-      if (!state.pickMode) return;
+    map.on("click", async (e) => {
       const lat = Number(e.latlng.lat.toFixed(5));
       const lng = Number(e.latlng.lng.toFixed(5));
-      setPickMode(false);
-      $("visitLat").value = lat;
-      $("visitLng").value = lng;
-      if (!state.returnToVisitForm) {
-        openVisitModal(null, { lat, lng });
-      } else {
+      closeMapSearchResults();
+
+      if (state.pickMode && state.returnToVisitForm) {
+        setPickMode(false);
         state.returnToVisitForm = false;
+        showToast("Mendeteksi nama lokasi...");
+        const info = await reverseGeocode(lat, lng);
+        $("visitLat").value = info.lat;
+        $("visitLng").value = info.lng;
+        if (info.resolved) {
+          $("visitName").value = info.name;
+          $("visitAddress").value = info.address;
+          $("visitCategory").value = info.category;
+          $("visitGeoHint").textContent = "Terdeteksi otomatis dari peta: " + info.name;
+        } else {
+          $("visitGeoHint").textContent = "Koordinat diperbarui (nama lokasi bisa diketik manual).";
+        }
         openModal("visitModal");
+        return;
       }
-      showToast(`Koordinat dipilih: ${lat}, ${lng}`);
+
+      if (state.pickMode) {
+        setPickMode(false);
+      }
+      showPlacePreview(lat, lng, null);
     });
   }
 
   function applyMapLayer() {
     if (!layerGroupBase) return;
     layerGroupBase.clearLayers();
-    const layer = state.prefs.layer || "satellite";
-    if (layer === "satellite") {
+    const layer = state.prefs.layer || "google_hybrid";
+    let tileErrCount = 0;
+
+    const attachFallback = (tl) => {
+      tl.on("tileerror", () => {
+        tileErrCount++;
+        if (tileErrCount === 6 && (state.prefs.layer === "google_hybrid" || state.prefs.layer === "google_roadmap")) {
+          // Graceful fallback to Esri Satelit Hibrid if Google tiles are blocked in this preview host
+          layerGroupBase.clearLayers();
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19,
+            attribution: "Esri World Imagery"
+          }).addTo(layerGroupBase);
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19, opacity: 0.85
+          }).addTo(layerGroupBase);
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19, opacity: 0.95
+          }).addTo(layerGroupBase);
+        }
+      });
+      return tl;
+    };
+
+    if (layer === "google_hybrid") {
+      attachFallback(L.tileLayer("https://mt1.google.com/vt/lyrs=y&hl=id&x={x}&y={y}&z={z}", {
+        maxZoom: 20,
+        attribution: "Google Maps"
+      })).addTo(layerGroupBase);
+    } else if (layer === "google_roadmap") {
+      attachFallback(L.tileLayer("https://mt1.google.com/vt/lyrs=m&hl=id&x={x}&y={y}&z={z}", {
+        maxZoom: 20,
+        attribution: "Google Maps"
+      })).addTo(layerGroupBase);
+    } else if (layer === "satellite") {
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19,
         attribution: "Esri World Imagery"
       }).addTo(layerGroupBase);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
-        maxZoom: 19,
-        opacity: 0.92
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19, opacity: 0.85
       }).addTo(layerGroupBase);
-      $("menuLayerLabel").textContent = "Peta: Satelit (Hibrid)";
-    } else if (layer === "dark") {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19, opacity: 0.95
+      }).addTo(layerGroupBase);
+    } else {
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 16,
         attribution: "Esri Dark Gray"
@@ -1478,23 +1694,69 @@
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 16
       }).addTo(layerGroupBase);
-      $("menuLayerLabel").textContent = "Peta: Gelap";
-    } else {
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-        maxZoom: 19,
-        attribution: "Esri Street Map"
-      }).addTo(layerGroupBase);
-      $("menuLayerLabel").textContent = "Peta: Jalan";
+    }
+
+    $("menuLayerLabel").textContent = "Peta: " + (LAYER_LABELS[layer] || "Google Satelit Asli");
+    document.querySelectorAll(".layer-opt").forEach((el) => {
+      el.classList.toggle("active", el.getAttribute("data-layer") === layer);
+    });
+  }
+
+  function clearPreviewPin() {
+    if (previewMarker && map) {
+      map.removeLayer(previewMarker);
+      previewMarker = null;
+    }
+    state.previewPlace = null;
+    $("mapPlaceCard").classList.remove("open");
+  }
+
+  async function showPlacePreview(lat, lng, knownPlace) {
+    if (!map) return;
+    if (previewMarker) map.removeLayer(previewMarker);
+    const pIcon = L.divIcon({
+      className: "",
+      html: '<div class="preview-pin"></div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    previewMarker = L.marker([lat, lng], { icon: pIcon, zIndexOffset: 900 }).addTo(map);
+    $("mapPlaceCard").classList.add("open");
+    $("mpcCoords").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+    const applyCard = (info) => {
+      state.previewPlace = info;
+      const meta = CATEGORY_META[info.category] || CATEGORY_META.other;
+      $("mpcBadge").style.background = meta.bg;
+      $("mpcBadge").style.color = meta.fg;
+      $("mpcBadge").innerHTML = meta.svg;
+      $("mpcName").textContent = info.name;
+      $("mpcAddr").textContent = info.address;
+    };
+
+    if (knownPlace) {
+      applyCard(knownPlace);
+      return;
+    }
+
+    applyCard({ name: "Mendeteksi nama lokasi...", address: "Mencari tempat & alamat terdekat...", category: "other", lat, lng });
+    const info = await reverseGeocode(lat, lng);
+    if (state.previewPlace && state.previewPlace.lat === lat && state.previewPlace.lng === lng) {
+      applyCard(info);
     }
   }
 
-  function setPickMode(active) {
+  function setPickMode(active, customText) {
     state.pickMode = active;
     $("pickBanner").classList.toggle("show", active);
+    if (customText) $("pickBannerText").textContent = customText;
+    else $("pickBannerText").textContent = "Ketuk titik di peta — nama lokasi terisi otomatis";
     $("btnMapAddPin").classList.toggle("active", active);
-    if (map) {
-      map.getContainer().style.cursor = active ? "crosshair" : "";
-    }
+    if (map) map.getContainer().style.cursor = active ? "crosshair" : "";
+  }
+
+  function closeMapSearchResults() {
+    $("mapSearchResults").classList.remove("open");
   }
 
   function renderMapAndRoute(shouldFit = true) {
@@ -1506,30 +1768,15 @@
     const visits = items.filter((i) => i.type === "visit" && isFinite(i.lat) && isFinite(i.lng));
     const latlngs = visits.map((v) => [Number(v.lat), Number(v.lng)]);
 
-    // Draw connecting route polyline
     if (latlngs.length >= 2) {
-      L.polyline(latlngs, {
-        color: "#1c1275",
-        weight: 8,
-        opacity: 0.72,
-        lineJoin: "round",
-        lineCap: "round"
-      }).addTo(routeLayer);
-      L.polyline(latlngs, {
-        color: "#4328f5",
-        weight: 4.5,
-        opacity: 0.96,
-        lineJoin: "round",
-        lineCap: "round"
-      }).addTo(routeLayer);
+      L.polyline(latlngs, { color: "#1c1275", weight: 8, opacity: 0.72, lineJoin: "round", lineCap: "round" }).addTo(routeLayer);
+      L.polyline(latlngs, { color: "#4328f5", weight: 4.5, opacity: 0.96, lineJoin: "round", lineCap: "round" }).addTo(routeLayer);
 
-      // Draw transport mode badges on midpoints
       let visitIndex = 0;
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
-        if (it.type === "visit") {
-          visitIndex++;
-        } else if (it.type === "trip") {
+        if (it.type === "visit") visitIndex++;
+        else if (it.type === "trip") {
           const prevV = visits[visitIndex - 1];
           const nextV = visits[visitIndex];
           if (prevV && nextV) {
@@ -1542,7 +1789,8 @@
               iconSize: [22, 22],
               iconAnchor: [11, 11]
             });
-            L.marker([midLat, midLng], { icon, interactive: true }).on("click", () => {
+            L.marker([midLat, midLng], { icon, interactive: true }).on("click", (ev) => {
+              L.DomEvent.stopPropagation(ev);
               state.selectedItemId = it.id;
               renderTimeline();
             }).addTo(routeLayer);
@@ -1551,7 +1799,6 @@
       }
     }
 
-    // Draw pin markers for visits
     visits.forEach((v) => {
       const meta = CATEGORY_META[v.category] || CATEGORY_META.other;
       const isSelected = state.selectedItemId === v.id;
@@ -1566,7 +1813,8 @@
         direction: "top",
         offset: [0, -30]
       });
-      marker.on("click", () => {
+      marker.on("click", (ev) => {
+        L.DomEvent.stopPropagation(ev);
         state.selectedItemId = v.id;
         renderTimeline();
         renderMapAndRoute(false);
@@ -1576,20 +1824,11 @@
     });
 
     if (shouldFit && latlngs.length > 0) {
-      const bounds = L.latLngBounds(latlngs);
-      map.fitBounds(bounds, { padding: [46, 46], maxZoom: 15 });
+      map.fitBounds(L.latLngBounds(latlngs), { padding: [52, 52], maxZoom: 15 });
     }
   }
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  /* Render Tanggal View */
+  /* Render Tanggal Header & Timeline */
   function renderDateHeader() {
     $("currentDateLabel").textContent = formatDateID(state.currentDate);
     const items = getDayItems(state.currentDate);
@@ -1627,7 +1866,7 @@
           <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
           </svg>
-          <p>Belum ada catatan lokasi untuk tanggal ini.</p>
+          <p>Belum ada catatan lokasi untuk tanggal ini. Ketuk langsung di peta untuk menambah lokasi otomatis.</p>
           <button class="btn btn-primary" id="btnEmptyAdd" style="max-width:240px;margin:0 auto">+ Tambah Kunjungan</button>
         </div>
       `;
@@ -1642,9 +1881,7 @@
         const meta = CATEGORY_META[it.category] || CATEGORY_META.other;
         return `
           <div class="tl-row${hl}" data-item-id="${it.id}">
-            <div class="tl-node-col">
-              <div class="tl-icon" style="background:${meta.bg};color:${meta.fg}">${meta.svg}</div>
-            </div>
+            <div class="tl-node-col"><div class="tl-icon" style="background:${meta.bg};color:${meta.fg}">${meta.svg}</div></div>
             <div class="tl-body">
               <div class="tl-title">${escapeHtml(it.name)}</div>
               <div class="tl-sub">${escapeHtml(it.address || `${it.lat}, ${it.lng}`)}</div>
@@ -1659,9 +1896,7 @@
         const meta = MODE_META[it.mode] || MODE_META.motor;
         return `
           <div class="tl-row${hl}" data-item-id="${it.id}">
-            <div class="tl-node-col">
-              <div class="tl-icon trip">${meta.svg}</div>
-            </div>
+            <div class="tl-node-col"><div class="tl-icon trip">${meta.svg}</div></div>
             <div class="tl-body">
               <div class="tl-title">${meta.label}</div>
               <div class="tl-sub">${formatKm(it.distance)} · ${formatDuration(it.duration)}${it.note ? " · " + escapeHtml(it.note) : ""}</div>
@@ -1683,7 +1918,7 @@
         const item = getDayItems(state.currentDate).find((x) => x.id === id);
         renderTimeline();
         if (item && item.type === "visit" && map) {
-          map.setView([Number(item.lat), Number(item.lng)], Math.max(map.getZoom(), 13), { animate: true });
+          map.setView([Number(item.lat), Number(item.lng)], Math.max(map.getZoom(), 14), { animate: true });
           renderMapAndRoute(false);
         }
       });
@@ -1716,12 +1951,10 @@
         rows.push({ dateStr, it, fromName, toName });
       });
     });
-
     if (!rows.length) {
       container.innerHTML = `<div class="timeline-empty"><p>Tidak ada perjalanan yang cocok.</p></div>`;
       return;
     }
-
     container.innerHTML = rows.map(({ dateStr, it, fromName, toName }) => {
       const meta = MODE_META[it.mode] || MODE_META.motor;
       return `
@@ -1730,19 +1963,15 @@
             <div class="tl-icon trip">${meta.svg}</div>
             <div style="flex:1;min-width:0">
               <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-secondary)">
-                <span>${formatDateID(dateStr)}</span>
-                <span>${escapeHtml(it.time || "")}</span>
+                <span>${formatDateID(dateStr)}</span><span>${escapeHtml(it.time || "")}</span>
               </div>
-              <div style="font-size:15px;font-weight:500;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                ${escapeHtml(fromName)} → ${escapeHtml(toName)}
-              </div>
+              <div style="font-size:15px;font-weight:500;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(fromName)} → ${escapeHtml(toName)}</div>
               <div style="font-size:13px;color:var(--accent)">${meta.label} · ${formatKm(it.distance)} · ${formatDuration(it.duration)}</div>
             </div>
           </div>
         </div>
       `;
     }).join("");
-
     container.querySelectorAll("[data-jump-date]").forEach((el) => {
       el.addEventListener("click", () => {
         state.currentDate = el.getAttribute("data-jump-date");
@@ -1779,26 +2008,10 @@
     });
 
     $("insightKpis").innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">Total Jarak</div>
-        <div class="kpi-value">${formatKm(totalKm)}</div>
-        <div class="kpi-sub">${dates.length} hari tercatat</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Waktu Perjalanan</div>
-        <div class="kpi-value">${formatDuration(totalMin)}</div>
-        <div class="kpi-sub">Semua moda</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Total Kunjungan</div>
-        <div class="kpi-value">${totalVisits}</div>
-        <div class="kpi-sub">${Object.keys(placeCounts).length} tempat unik</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Rata-rata / Hari</div>
-        <div class="kpi-value">${formatKm(dates.length ? totalKm / dates.length : 0)}</div>
-        <div class="kpi-sub">${dates.length ? (totalVisits / dates.length).toFixed(1) : "0"} kunjungan/hari</div>
-      </div>
+      <div class="kpi-card"><div class="kpi-label">Total Jarak</div><div class="kpi-value">${formatKm(totalKm)}</div><div class="kpi-sub">${dates.length} hari tercatat</div></div>
+      <div class="kpi-card"><div class="kpi-label">Waktu Perjalanan</div><div class="kpi-value">${formatDuration(totalMin)}</div><div class="kpi-sub">Semua moda</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Kunjungan</div><div class="kpi-value">${totalVisits}</div><div class="kpi-sub">${Object.keys(placeCounts).length} tempat unik</div></div>
+      <div class="kpi-card"><div class="kpi-label">Rata-rata / Hari</div><div class="kpi-value">${formatKm(dates.length ? totalKm / dates.length : 0)}</div><div class="kpi-sub">${dates.length ? (totalVisits / dates.length).toFixed(1) : "0"} kunjungan/hari</div></div>
     `;
 
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -1806,59 +2019,33 @@
     const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
 
     if (chartModes) chartModes.destroy();
-    const ctxModes = $("chartModes").getContext("2d");
-    chartModes = new Chart(ctxModes, {
+    chartModes = new Chart($("chartModes").getContext("2d"), {
       type: "bar",
       data: {
         labels: ["Bersepeda motor", "Mengemudi", "Berjalan kaki"],
-        datasets: [{
-          label: "Jarak (km)",
-          data: [byMode.motor, byMode.mobil, byMode.jalan],
-          backgroundColor: ["#56c2d6", "#7b8cff", "#81c995"],
-          borderRadius: 8
-        }]
+        datasets: [{ label: "Jarak (km)", data: [byMode.motor, byMode.mobil, byMode.jalan], backgroundColor: ["#56c2d6", "#7b8cff", "#81c995"], borderRadius: 8 }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: {
-          x: { ticks: { color: tickColor }, grid: { display: false } },
-          y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
-        }
+        scales: { x: { ticks: { color: tickColor }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } } }
       }
     });
 
     if (chartCategories) chartCategories.destroy();
     const catKeys = Object.keys(byCat);
-    const ctxCat = $("chartCategories").getContext("2d");
-    chartCategories = new Chart(ctxCat, {
+    chartCategories = new Chart($("chartCategories").getContext("2d"), {
       type: "doughnut",
       data: {
         labels: catKeys.map((k) => (CATEGORY_META[k] || CATEGORY_META.other).label),
-        datasets: [{
-          data: catKeys.map((k) => byCat[k]),
-          backgroundColor: catKeys.map((k) => (CATEGORY_META[k] || CATEGORY_META.other).bg),
-          borderWidth: 0
-        }]
+        datasets: [{ data: catKeys.map((k) => byCat[k]), backgroundColor: catKeys.map((k) => (CATEGORY_META[k] || CATEGORY_META.other).bg), borderWidth: 0 }]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: "bottom", labels: { color: tickColor, boxWidth: 12 } }
-        }
-      }
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: tickColor, boxWidth: 12 } } } }
     });
 
     const top = Object.entries(placeCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
     $("insightTopPlaces").innerHTML = top.length
-      ? top.map(([name, count]) => `
-          <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px">
-            <span style="font-size:14.5px;font-weight:500">${escapeHtml(name)}</span>
-            <span style="font-size:12.5px;color:var(--accent)">${count}× kunjungan</span>
-          </div>
-        `).join("")
+      ? top.map(([name, count]) => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px"><span style="font-size:14.5px;font-weight:500">${escapeHtml(name)}</span><span style="font-size:12.5px;color:var(--accent)">${count}× kunjungan</span></div>`).join("")
       : `<div class="timeline-empty"><p>Belum ada kunjungan.</p></div>`;
   }
 
@@ -1870,11 +2057,8 @@
       (state.data[d] || []).forEach((it) => {
         if (it.type !== "visit") return;
         const key = it.name.toLowerCase();
-        if (!mapPlaces.has(key)) {
-          mapPlaces.set(key, { ...it, count: 1, lastDate: d });
-        } else {
-          mapPlaces.get(key).count++;
-        }
+        if (!mapPlaces.has(key)) mapPlaces.set(key, { ...it, count: 1, lastDate: d });
+        else mapPlaces.get(key).count++;
       });
     });
 
@@ -1889,7 +2073,6 @@
       container.innerHTML = `<div class="timeline-empty"><p>Tidak ada tempat ditemukan.</p></div>`;
       return;
     }
-
     container.innerHTML = list.map((p) => {
       const meta = CATEGORY_META[p.category] || CATEGORY_META.other;
       return `
@@ -1905,7 +2088,6 @@
         </div>
       `;
     }).join("");
-
     container.querySelectorAll("[data-place-date]").forEach((el) => {
       el.addEventListener("click", () => {
         state.currentDate = el.getAttribute("data-place-date");
@@ -1915,7 +2097,6 @@
     });
   }
 
-  /* Tab Switching */
   function switchTab(tab) {
     state.activeTab = tab;
     document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -1923,41 +2104,26 @@
       b.classList.toggle("active", active);
       b.setAttribute("aria-selected", active ? "true" : "false");
     });
-    document.querySelectorAll(".view-panel").forEach((p) => {
-      p.classList.toggle("active", p.id === "view-" + tab);
-    });
+    document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === "view-" + tab));
     if (tab === "tanggal") {
       renderTimeline();
-      setTimeout(() => {
-        if (map) map.invalidateSize();
-        renderMapAndRoute(true);
-      }, 60);
-    } else if (tab === "perjalanan") {
-      renderTrips();
-    } else if (tab === "insight") {
-      renderInsight();
-    } else if (tab === "tempat") {
-      renderPlaces();
-    }
+      setTimeout(() => { if (map) map.invalidateSize(); renderMapAndRoute(true); }, 60);
+    } else if (tab === "perjalanan") renderTrips();
+    else if (tab === "insight") renderInsight();
+    else if (tab === "tempat") renderPlaces();
   }
 
-  /* Modals helper */
   function openModal(id) { $(id).classList.add("open"); }
   function closeModal(id) { $(id).classList.remove("open"); }
 
-  /* Calendar Modal */
   function renderCalendar() {
-    const y = state.calYear;
-    const m = state.calMonth;
+    const y = state.calYear, m = state.calMonth;
     $("calMonthLabel").textContent = `${MONTHS_LONG_ID[m]} ${y}`;
     const grid = $("calGrid");
-    const first = new Date(y, m, 1);
-    const startDow = first.getDay();
+    const startDow = new Date(y, m, 1).getDay();
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     let html = DAYS_ID.map((d) => `<div class="cal-dow">${d}</div>`).join("");
-    for (let i = 0; i < startDow; i++) {
-      html += `<div class="cal-day muted"></div>`;
-    }
+    for (let i = 0; i < startDow; i++) html += `<div class="cal-day muted"></div>`;
     for (let d = 1; d <= daysInMonth; d++) {
       const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const selected = iso === state.currentDate ? " selected" : "";
@@ -1969,6 +2135,7 @@
       btn.addEventListener("click", () => {
         state.currentDate = btn.getAttribute("data-cal-date");
         state.selectedItemId = null;
+        clearPreviewPin();
         renderCalendar();
         renderTimeline();
         renderMapAndRoute(true);
@@ -1977,21 +2144,21 @@
     });
   }
 
-  /* Visit Modal */
-  function openVisitModal(existing = null, presetCoords = null) {
+  function openVisitModal(existing = null, preset = null) {
     $("visitModalTitle").textContent = existing ? "Edit Kunjungan" : "Tambah Kunjungan";
     $("visitId").value = existing ? existing.id : "";
-    $("visitName").value = existing ? existing.name : "";
-    $("visitAddress").value = existing ? (existing.address || "") : "";
-    $("visitCategory").value = existing ? (existing.category || "other") : "shopping";
+    $("visitName").value = existing ? existing.name : (preset ? preset.name : "");
+    $("visitAddress").value = existing ? (existing.address || "") : (preset ? preset.address : "");
+    $("visitCategory").value = existing ? (existing.category || "other") : (preset ? (preset.category || "shopping") : "shopping");
     $("visitTime").value = existing ? (existing.time || "") : "12.00 – 12.15";
+    $("visitGeoHint").textContent = preset && preset.name ? "Terisi otomatis dari peta: " + preset.name : "";
+    $("visitSearchResults").classList.remove("open");
     const fallbackCenter = map ? map.getCenter() : { lat: -5.4622, lng: 122.6058 };
-    $("visitLat").value = existing ? existing.lat : (presetCoords ? presetCoords.lat : Number(fallbackCenter.lat.toFixed(5)));
-    $("visitLng").value = existing ? existing.lng : (presetCoords ? presetCoords.lng : Number(fallbackCenter.lng.toFixed(5)));
+    $("visitLat").value = existing ? existing.lat : (preset ? preset.lat : Number(fallbackCenter.lat.toFixed(5)));
+    $("visitLng").value = existing ? existing.lng : (preset ? preset.lng : Number(fallbackCenter.lng.toFixed(5)));
     openModal("visitModal");
   }
 
-  /* Trip Modal */
   function openTripModal(existing = null) {
     $("tripModalTitle").textContent = existing ? "Edit Perjalanan" : "Tambah Perjalanan";
     $("tripId").value = existing ? existing.id : "";
@@ -2001,7 +2168,6 @@
     $("tripTime").value = existing ? (existing.time || "") : "10.00 – 10.25";
     $("tripNote").value = existing ? (existing.note || "") : "";
     if (!existing) {
-      // Auto-estimate distance from last two visits if available
       const visits = getDayItems(state.currentDate).filter((x) => x.type === "visit");
       if (visits.length >= 2) {
         const a = visits[visits.length - 2], b = visits[visits.length - 1];
@@ -2016,7 +2182,6 @@
     openModal("tripModal");
   }
 
-  /* Item Overflow Menu */
   function openItemMenu(id) {
     const items = getDayItems(state.currentDate);
     const idx = items.findIndex((x) => x.id === id);
@@ -2026,18 +2191,13 @@
     const list = $("itemMenuList");
     const buttons = [];
     if (item.type === "visit") {
-      buttons.push({ label: "Lihat di Peta", icon: "pin", action: () => { switchTab("tanggal"); map.setView([Number(item.lat), Number(item.lng)], 15); } });
+      buttons.push({ label: "Lihat di Peta", action: () => { switchTab("tanggal"); map.setView([Number(item.lat), Number(item.lng)], 16); } });
     }
-    buttons.push({ label: "Edit Detail", icon: "edit", action: () => item.type === "visit" ? openVisitModal(item) : openTripModal(item) });
-    if (idx > 0) buttons.push({ label: "Pindahkan ke Atas", icon: "up", action: () => moveItem(idx, -1) });
-    if (idx < items.length - 1) buttons.push({ label: "Pindahkan ke Bawah", icon: "down", action: () => moveItem(idx, 1) });
-    buttons.push({ label: "Hapus Item", icon: "del", danger: true, action: () => deleteItem(id) });
-
-    list.innerHTML = buttons.map((b, i) => `
-      <button class="menu-item${b.danger ? " danger" : ""}" data-act-i="${i}">
-        <span>${escapeHtml(b.label)}</span>
-      </button>
-    `).join("");
+    buttons.push({ label: "Edit Detail", action: () => item.type === "visit" ? openVisitModal(item) : openTripModal(item) });
+    if (idx > 0) buttons.push({ label: "Pindahkan ke Atas", action: () => moveItem(idx, -1) });
+    if (idx < items.length - 1) buttons.push({ label: "Pindahkan ke Bawah", action: () => moveItem(idx, 1) });
+    buttons.push({ label: "Hapus Item", danger: true, action: () => deleteItem(id) });
+    list.innerHTML = buttons.map((b, i) => `<button class="menu-item${b.danger ? " danger" : ""}" data-act-i="${i}"><span>${escapeHtml(b.label)}</span></button>`).join("");
     list.querySelectorAll("[data-act-i]").forEach((el) => {
       el.addEventListener("click", () => {
         closeModal("itemMenuModal");
@@ -2052,12 +2212,8 @@
     if (!items) return;
     const target = idx + delta;
     if (target < 0 || target >= items.length) return;
-    const tmp = items[idx];
-    items[idx] = items[target];
-    items[target] = tmp;
-    saveData();
-    renderTimeline();
-    renderMapAndRoute(false);
+    const tmp = items[idx]; items[idx] = items[target]; items[target] = tmp;
+    saveData(); renderTimeline(); renderMapAndRoute(false);
   }
 
   function deleteItem(id) {
@@ -2065,9 +2221,7 @@
     if (!items) return;
     state.data[state.currentDate] = items.filter((x) => x.id !== id);
     if (state.data[state.currentDate].length === 0) delete state.data[state.currentDate];
-    saveData();
-    renderTimeline();
-    renderMapAndRoute(true);
+    saveData(); renderTimeline(); renderMapAndRoute(true);
     showToast("Item dihapus dari linimasa");
   }
 
@@ -2078,122 +2232,163 @@
     openModal("confirmModal");
   }
 
-  /* Bottom Sheet drag / tap toggle */
   function setupSheetDrag() {
     const handle = $("sheetHandle");
     const sheet = $("bottomSheet");
-    const heights = ["26%", "48%", "82%"];
+    const heights = ["24%", "46%", "82%"];
     let startY = 0, startH = 0, dragging = false;
-
     handle.addEventListener("click", () => {
       if (dragging) return;
       sheetState = (sheetState + 1) % 3;
       sheet.style.height = heights[sheetState];
       setTimeout(() => map && map.invalidateSize(), 240);
     });
-
-    const onStart = (y) => {
-      startY = y;
-      startH = sheet.getBoundingClientRect().height;
-      sheet.classList.add("dragging");
-      dragging = false;
-    };
+    const onStart = (y) => { startY = y; startH = sheet.getBoundingClientRect().height; sheet.classList.add("dragging"); dragging = false; };
     const onMove = (y) => {
       const dy = startY - y;
       if (Math.abs(dy) > 4) dragging = true;
       const parentH = sheet.parentElement.getBoundingClientRect().height;
-      const next = Math.max(150, Math.min(parentH * 0.88, startH + dy));
-      sheet.style.height = `${next}px`;
+      sheet.style.height = `${Math.max(150, Math.min(parentH * 0.88, startH + dy))}px`;
     };
-    const onEnd = () => {
-      sheet.classList.remove("dragging");
-      if (map) map.invalidateSize();
-      setTimeout(() => { dragging = false; }, 50);
-    };
-
+    const onEnd = () => { sheet.classList.remove("dragging"); if (map) map.invalidateSize(); setTimeout(() => { dragging = false; }, 50); };
     handle.addEventListener("touchstart", (e) => onStart(e.touches[0].clientY), { passive: true });
     handle.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
     handle.addEventListener("touchend", onEnd);
   }
 
-  /* Bind all controls */
-  function bindEvents() {
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+  function renderSearchDropdown(containerEl, results, onPick) {
+    if (!results.length) {
+      containerEl.innerHTML = `<div class="msr-empty">Tempat tidak ditemukan. Coba ketuk langsung di peta.</div>`;
+      containerEl.classList.add("open");
+      return;
+    }
+    containerEl.innerHTML = results.map((r, i) => {
+      const meta = CATEGORY_META[r.category] || CATEGORY_META.other;
+      return `
+        <button type="button" class="msr-item" data-sr-idx="${i}">
+          <div class="tl-icon" style="width:28px;height:28px;background:${meta.bg};color:${meta.fg};margin-top:2px">${meta.svg}</div>
+          <div style="flex:1;min-width:0">
+            <div class="msr-title">${escapeHtml(r.name)}</div>
+            <div class="msr-sub">${escapeHtml(r.address)}</div>
+          </div>
+        </button>
+      `;
+    }).join("");
+    containerEl.classList.add("open");
+    containerEl.querySelectorAll("[data-sr-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        onPick(results[Number(btn.getAttribute("data-sr-idx"))]);
+      });
     });
+  }
 
-    // Top bar buttons
-    $("btnCloudToggle").addEventListener("click", () => {
-      showToast("Penyimpanan aktif secara lokal (offline-ready di perangkat)");
-    });
+  function bindEvents() {
+    document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"))));
+
+    $("btnCloudToggle").addEventListener("click", () => showToast("Penyimpanan aktif secara lokal di perangkat"));
     $("btnTopMenu").addEventListener("click", () => openModal("topMenuModal"));
     $("btnCloseReset").addEventListener("click", () => {
       state.currentDate = DEFAULT_DATE;
       state.selectedItemId = null;
       setPickMode(false);
+      clearPreviewPin();
       switchTab("tanggal");
       showToast("Kembali ke tampilan 18 Des 2026");
+    });
+
+    // Map live search bar
+    const mapInput = $("mapSearchInput");
+    mapInput.addEventListener("input", () => {
+      const q = mapInput.value.trim();
+      $("btnMapSearchClear").classList.toggle("show", q.length > 0);
+      clearTimeout(mapSearchTimer);
+      if (q.length < 2) { closeMapSearchResults(); return; }
+      mapSearchTimer = setTimeout(async () => {
+        try {
+          const results = await searchPlacesOnline(q);
+          renderSearchDropdown($("mapSearchResults"), results, (place) => {
+            closeMapSearchResults();
+            mapInput.value = place.name;
+            map.setView([place.lat, place.lng], 17, { animate: true });
+            showPlacePreview(place.lat, place.lng, place);
+          });
+        } catch (err) {
+          $("mapSearchResults").innerHTML = `<div class="msr-empty">Gagal mencari lokasi. Periksa koneksi internet Anda.</div>`;
+          $("mapSearchResults").classList.add("open");
+        }
+      }, 380);
+    });
+    $("btnMapSearchClear").addEventListener("click", () => {
+      mapInput.value = "";
+      $("btnMapSearchClear").classList.remove("show");
+      closeMapSearchResults();
+      clearPreviewPin();
+    });
+
+    // Map place preview card actions
+    $("mpcBtnClose").addEventListener("click", clearPreviewPin);
+    $("mpcBtnAdd").addEventListener("click", () => {
+      const p = state.previewPlace;
+      if (!p) return;
+      clearPreviewPin();
+      openVisitModal(null, p);
+    });
+
+    // Visit modal live autocomplete
+    $("visitName").addEventListener("input", () => {
+      const q = $("visitName").value.trim();
+      clearTimeout(visitSearchTimer);
+      if (q.length < 3) { $("visitSearchResults").classList.remove("open"); return; }
+      visitSearchTimer = setTimeout(async () => {
+        try {
+          const results = await searchPlacesOnline(q);
+          renderSearchDropdown($("visitSearchResults"), results, (place) => {
+            $("visitName").value = place.name;
+            $("visitAddress").value = place.address;
+            $("visitCategory").value = place.category;
+            $("visitLat").value = place.lat;
+            $("visitLng").value = place.lng;
+            $("visitGeoHint").textContent = "Dipilih dari pencarian peta: " + place.name;
+            $("visitSearchResults").classList.remove("open");
+          });
+        } catch (e) {}
+      }, 420);
     });
 
     // Map buttons
     $("btnMapAddPin").addEventListener("click", () => {
       state.returnToVisitForm = false;
       setPickMode(!state.pickMode);
-      if (state.pickMode) showToast("Ketuk peta untuk menambah pin lokasi");
+      if (state.pickMode) showToast("Ketuk lokasi mana saja di peta");
     });
-    $("btnCancelPick").addEventListener("click", () => setPickMode(false));
+    $("btnCancelPick").addEventListener("click", () => { setPickMode(false); state.returnToVisitForm = false; });
     $("btnFitBounds").addEventListener("click", () => renderMapAndRoute(true));
-    $("btnMapLayer").addEventListener("click", () => {
-      const order = ["satellite", "dark", "street"];
-      const next = order[(order.indexOf(state.prefs.layer) + 1) % order.length];
-      state.prefs.layer = next;
-      savePrefs();
-      applyMapLayer();
-      showToast($("menuLayerLabel").textContent);
+    $("btnMapLayer").addEventListener("click", () => openModal("layerModal"));
+    $("menuLayerOpen").addEventListener("click", () => { closeModal("topMenuModal"); openModal("layerModal"); });
+
+    document.querySelectorAll(".layer-opt").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        state.prefs.layer = opt.getAttribute("data-layer");
+        savePrefs();
+        applyMapLayer();
+        closeModal("layerModal");
+        showToast("Peta: " + LAYER_LABELS[state.prefs.layer]);
+      });
     });
 
     // Date navigation
-    $("btnPrevDay").addEventListener("click", () => {
-      state.currentDate = shiftDate(state.currentDate, -1);
-      state.selectedItemId = null;
-      renderTimeline();
-      renderMapAndRoute(true);
-    });
-    $("btnNextDay").addEventListener("click", () => {
-      state.currentDate = shiftDate(state.currentDate, 1);
-      state.selectedItemId = null;
-      renderTimeline();
-      renderMapAndRoute(true);
-    });
+    $("btnPrevDay").addEventListener("click", () => { state.currentDate = shiftDate(state.currentDate, -1); state.selectedItemId = null; clearPreviewPin(); renderTimeline(); renderMapAndRoute(true); });
+    $("btnNextDay").addEventListener("click", () => { state.currentDate = shiftDate(state.currentDate, 1); state.selectedItemId = null; clearPreviewPin(); renderTimeline(); renderMapAndRoute(true); });
     $("btnOpenCalendar").addEventListener("click", () => {
       const p = state.currentDate.split("-").map(Number);
-      state.calYear = p[0];
-      state.calMonth = p[1] - 1;
-      renderCalendar();
-      openModal("calendarModal");
+      state.calYear = p[0]; state.calMonth = p[1] - 1;
+      renderCalendar(); openModal("calendarModal");
     });
-    $("calPrevMonth").addEventListener("click", () => {
-      state.calMonth--;
-      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-      renderCalendar();
-    });
-    $("calNextMonth").addEventListener("click", () => {
-      state.calMonth++;
-      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-      renderCalendar();
-    });
-    $("calBtnToday").addEventListener("click", () => {
-      state.currentDate = DEFAULT_DATE;
-      state.calYear = 2026;
-      state.calMonth = 11;
-      renderCalendar();
-      renderTimeline();
-      renderMapAndRoute(true);
-      closeModal("calendarModal");
-    });
+    $("calPrevMonth").addEventListener("click", () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
+    $("calNextMonth").addEventListener("click", () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
+    $("calBtnToday").addEventListener("click", () => { state.currentDate = DEFAULT_DATE; state.calYear = 2026; state.calMonth = 11; clearPreviewPin(); renderCalendar(); renderTimeline(); renderMapAndRoute(true); closeModal("calendarModal"); });
 
-    // Main Pencil FAB
+    // Main FAB
     $("btnMainFab").addEventListener("click", () => openModal("fabModal"));
     $("actAddVisit").addEventListener("click", () => { closeModal("fabModal"); openVisitModal(null); });
     $("actAddTrip").addEventListener("click", () => { closeModal("fabModal"); openTripModal(null); });
@@ -2201,17 +2396,14 @@
       closeModal("fabModal");
       switchTab("tanggal");
       state.returnToVisitForm = false;
-      setPickMode(true);
-      showToast("Ketuk peta untuk menandai titik lokasi baru");
+      setPickMode(true, "Ketuk lokasi di peta — nama tempat & alamat otomatis terisi");
     });
 
-    // Pick coord from inside visit modal
     $("btnPickCoordFromForm").addEventListener("click", () => {
       closeModal("visitModal");
       switchTab("tanggal");
       state.returnToVisitForm = true;
-      setPickMode(true);
-      showToast("Ketuk lokasi di peta untuk mengisi koordinat");
+      setPickMode(true, "Ketuk titik baru di peta untuk memperbarui lokasi ini");
     });
 
     // Forms
@@ -2270,7 +2462,7 @@
       showToast(id ? "Perjalanan diperbarui" : "Perjalanan ditambahkan");
     });
 
-    // Overflow menu actions
+    // Overflow menu
     $("menuThemeCycle").addEventListener("click", () => {
       const order = ["system", "dark", "light"];
       state.prefs.theme = order[(order.indexOf(state.prefs.theme) + 1) % order.length];
@@ -2278,25 +2470,16 @@
       applyTheme();
       showToast($("menuThemeLabel").textContent);
     });
-    $("menuLayerCycle").addEventListener("click", () => {
-      $("btnMapLayer").click();
-    });
     $("menuExportJson").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "linimasa-backup.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = "linimasa-backup.json";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
       closeModal("topMenuModal");
       showToast("Backup JSON diunduh");
     });
-    $("menuImportJson").addEventListener("click", () => {
-      $("importFileInput").click();
-    });
+    $("menuImportJson").addEventListener("click", () => $("importFileInput").click());
     $("importFileInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -2305,85 +2488,53 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (typeof parsed === "object" && parsed !== null) {
-            state.data = parsed;
-            saveData();
-            closeModal("topMenuModal");
-            switchTab("tanggal");
+            state.data = parsed; saveData(); closeModal("topMenuModal"); switchTab("tanggal");
             showToast("Data backup berhasil diimpor");
-          } else {
-            showToast("Format file JSON tidak valid");
-          }
-        } catch (err) {
-          showToast("Gagal membaca file JSON");
-        }
+          } else showToast("Format file JSON tidak valid");
+        } catch (err) { showToast("Gagal membaca file JSON"); }
       };
-      reader.readAsText(file);
-      e.target.value = "";
+      reader.readAsText(file); e.target.value = "";
     });
     $("menuResetDemo").addEventListener("click", () => {
       closeModal("topMenuModal");
       openConfirm("Reset Data Awal?", "Semua titik yang Anda tambahkan atau ubah akan diganti dengan data awal Jum, 18 Des 2026.", () => {
-        state.data = getDefaultData();
-        state.currentDate = DEFAULT_DATE;
-        state.selectedItemId = null;
-        saveData();
-        switchTab("tanggal");
-        showToast("Data direset ke awal");
+        state.data = getDefaultData(); state.currentDate = DEFAULT_DATE; state.selectedItemId = null; clearPreviewPin();
+        saveData(); switchTab("tanggal"); showToast("Data direset ke awal");
       });
     });
 
-    // Confirm button
     $("confirmOkBtn").addEventListener("click", () => {
-      const fn = state.pendingConfirm;
-      state.pendingConfirm = null;
-      closeModal("confirmModal");
-      if (fn) fn();
+      const fn = state.pendingConfirm; state.pendingConfirm = null;
+      closeModal("confirmModal"); if (fn) fn();
     });
 
-    // Filters
     $("tripSearch").addEventListener("input", renderTrips);
     $("tripModeChips").querySelectorAll(".chip").forEach((c) => {
       c.addEventListener("click", () => {
         $("tripModeChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
-        c.classList.add("active");
-        state.tripFilterMode = c.getAttribute("data-mode");
-        renderTrips();
+        c.classList.add("active"); state.tripFilterMode = c.getAttribute("data-mode"); renderTrips();
       });
     });
-
     $("insightRangeChips").querySelectorAll(".chip").forEach((c) => {
       c.addEventListener("click", () => {
         $("insightRangeChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
-        c.classList.add("active");
-        state.insightRange = c.getAttribute("data-range");
-        renderInsight();
+        c.classList.add("active"); state.insightRange = c.getAttribute("data-range"); renderInsight();
       });
     });
-
     $("placeSearch").addEventListener("input", renderPlaces);
     $("placeCatChips").querySelectorAll(".chip").forEach((c) => {
       c.addEventListener("click", () => {
         $("placeCatChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
-        c.classList.add("active");
-        state.placeFilterCat = c.getAttribute("data-cat");
-        renderPlaces();
+        c.classList.add("active"); state.placeFilterCat = c.getAttribute("data-cat"); renderPlaces();
       });
     });
 
-    // Modal close buttons & backdrop click
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
-    });
-    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
-      bd.addEventListener("click", (e) => {
-        if (e.target === bd) bd.classList.remove("open");
-      });
-    });
+    document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close"))));
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); }));
 
     setupSheetDrag();
   }
 
-  /* Boot */
   window.addEventListener("DOMContentLoaded", () => {
     applyTheme();
     initMap();
