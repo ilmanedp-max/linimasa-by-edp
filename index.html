@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#141414" id="metaThemeColor" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Linimasa" />
+<title>Linimasa — Peta &amp; Riwayat Lokasi</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #131314;
+    --bg-elevated: #1e1f22;
+    --bg-sheet: #131314;
+    --bg-btn: #282a2d;
+    --bg-btn-hover: #35373b;
+    --bg-card: #1d1e21;
+    --border: #2c2e33;
+    --text-primary: #f1f3f4;
+    --text-secondary: #9aa0a6;
+    --text-muted: #7b8087;
+    --accent: #56c2d6;
+    --accent-soft: rgba(86, 194, 214, 0.16);
+    --fab-bg: #293e44;
+    --fab-fg: #7ad7e6;
+    --route-color: #3f28f5;
+    --route-casing: #1b0e78;
+    --line-connector: #494c52;
+    --danger: #f28b82;
+    --success: #81c995;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    --map-overlay-bg: rgba(24, 25, 28, 0.88);
+    --map-overlay-fg: #f1f3f4;
+    --sheet-radius: 22px;
+    --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #ffffff;
+    --bg-elevated: #f8f9fa;
+    --bg-sheet: #ffffff;
+    --bg-btn: #f1f3f4;
+    --bg-btn-hover: #e3e6e8;
+    --bg-card: #f8f9fa;
+    --border: #dadce0;
+    --text-primary: #1f1f1f;
+    --text-secondary: #5f6368;
+    --text-muted: #80868b;
+    --accent: #006c7a;
+    --accent-soft: rgba(0, 108, 122, 0.12);
+    --fab-bg: #c2e7ee;
+    --fab-fg: #004e59;
+    --route-color: #3f28f5;
+    --route-casing: #ffffff;
+    --line-connector: #c4c7c5;
+    --danger: #d93025;
+    --success: #188038;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    --map-overlay-bg: rgba(255, 255, 255, 0.94);
+    --map-overlay-fg: #1f1f1f;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  /* App shell: mobile full-bleed, centered phone-or-tablet-friendly frame on desktop */
+  .app-shell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* Top App Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 8px;
+    background: var(--bg);
+    z-index: 500;
+    flex-shrink: 0;
+  }
+  .top-title {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--text-primary);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-btn);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    padding: 0;
+  }
+  .icon-btn:hover { background: var(--bg-btn-hover); }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.ghost { background: transparent; }
+  .icon-btn.ghost:hover { background: var(--bg-btn); }
+  .icon-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .icon-btn svg { width: 20px; height: 20px; display: block; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    align-items: stretch;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 8px;
+    z-index: 500;
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 1 0 auto;
+    min-width: 78px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    position: relative;
+    padding: 0 12px;
+    transition: color 0.15s ease;
+    white-space: nowrap;
+  }
+  .tab-btn svg { width: 17px; height: 17px; }
+  .tab-btn.active { color: var(--accent); }
+  .tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--accent);
+  }
+
+  /* Main content views */
+  .main-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view-panel {
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+  .view-panel.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Map + Bottom Sheet layout inside Tanggal view */
+  .tanggal-layout {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .map-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 180px;
+    width: 100%;
+    background: #102a43;
+    z-index: 1;
+  }
+  #map {
+    width: 100%;
+    height: 100%;
+    background: #0d2137;
+  }
+  /* Pick-pin banner overlay */
+  .pick-banner {
+    display: none;
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 60px;
+    z-index: 450;
+    background: var(--map-overlay-bg);
+    color: var(--map-overlay-fg);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .pick-banner.show { display: flex; }
+  .pick-banner button {
+    background: var(--accent);
+    color: #0b1a1d;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Floating map buttons */
+  .map-fab-top {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    z-index: 420;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .map-fab-bottom {
+    position: absolute;
+    bottom: 18px;
+    right: 12px;
+    z-index: 420;
+  }
+  .map-circle-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: var(--map-overlay-bg);
+    color: var(--map-overlay-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+    backdrop-filter: blur(6px);
+  }
+  .map-circle-btn:hover { filter: brightness(1.1); }
+  .map-circle-btn.active {
+    background: var(--accent);
+    color: #072227;
+  }
+  .map-circle-btn svg { width: 20px; height: 20px; }
+
+  /* Hide default Leaflet attribution clutter gently while keeping accessible */
+  .leaflet-control-attribution {
+    font-size: 9px !important;
+    background: rgba(0,0,0,0.45) !important;
+    color: #d0d4da !important;
+    padding: 1px 4px !important;
+  }
+  .leaflet-control-attribution a { color: #8ad8e6 !important; }
+  .leaflet-control-zoom { display: none; }
+
+  /* Custom Map Pins matching screenshot */
+  .pin-marker-outer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .pin-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.55);
+    position: relative;
+  }
+  .pin-circle svg { width: 16px; height: 16px; }
+  .pin-circle::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid #ffffff;
+  }
+  .pin-circle.selected {
+    transform: scale(1.22);
+    border-color: #7de3eb;
+    box-shadow: 0 0 0 4px rgba(125,227,235,0.4), 0 4px 12px rgba(0,0,0,0.65);
+  }
+  .mode-badge-map {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1d1e21;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+  }
+  .mode-badge-map svg { width: 12px; height: 12px; }
+
+  /* Bottom Sheet */
+  .bottom-sheet {
+    position: relative;
+    z-index: 430;
+    background: var(--bg-sheet);
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+    margin-top: -16px;
+    display: flex;
+    flex-direction: column;
+    height: 48%;
+    min-height: 150px;
+    max-height: 88%;
+    box-shadow: 0 -6px 24px rgba(0,0,0,0.42);
+    transition: height 0.22s ease;
+    flex-shrink: 0;
+  }
+  .bottom-sheet.dragging { transition: none; }
+  .sheet-handle-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 4px;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+  }
+  .sheet-handle {
+    width: 34px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--text-secondary);
+    opacity: 0.7;
+  }
+
+  /* Date Navigator */
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px 10px;
+    flex-shrink: 0;
+  }
+  .date-trigger {
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 10px;
+  }
+  .date-trigger:hover { background: var(--bg-btn); }
+  .date-trigger svg { width: 18px; height: 18px; }
+
+  /* Stats Bar */
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    min-width: 0;
+  }
+  .stat-item svg {
+    width: 20px;
+    height: 20px;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+  .stat-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .stat-text strong {
+    font-weight: 400;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+  }
+  .stat-text span {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  /* Timeline List */
+  .timeline-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0 88px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .timeline-empty {
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+  .timeline-empty p { margin: 8px 0 16px; font-size: 14px; }
+
+  .tl-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 10px 10px 18px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .tl-row:hover { background: var(--bg-elevated); }
+  .tl-row.highlighted { background: var(--accent-soft); }
+
+  .tl-node-col {
+    position: relative;
+    width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex-shrink: 0;
+  }
+  .tl-node-col::before,
+  .tl-node-col::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1.5px;
+    background: var(--line-connector);
+    z-index: 0;
+  }
+  .tl-node-col::before { top: -12px; height: calc(50% + 2px); }
+  .tl-node-col::after { bottom: -12px; height: calc(50% + 2px); }
+  .tl-row:first-child .tl-node-col::before { display: none; }
+  .tl-row:last-child .tl-node-col::after { display: none; }
+
+  .tl-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    color: #131314;
+    flex-shrink: 0;
+  }
+  .tl-icon svg { width: 17px; height: 17px; }
+  .tl-icon.trip {
+    background: var(--bg-sheet);
+    border: 1.5px solid var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .tl-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .tl-title {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+  .tl-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.35;
+  }
+  .tl-time {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+
+  /* Main Edit Pencil FAB */
+  .main-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 22px;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    border: none;
+    background: var(--fab-bg);
+    color: var(--fab-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    cursor: pointer;
+    z-index: 600;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .main-fab:hover { filter: brightness(1.08); }
+  .main-fab:active { transform: scale(0.95); }
+  .main-fab svg { width: 22px; height: 22px; }
+
+  /* Secondary Tabs (Perjalanan, Insight, Tempat) */
+  .scroll-view {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 96px;
+  }
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .chip.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .card-clickable { cursor: pointer; transition: border-color 0.15s ease; }
+  .card-clickable:hover { border-color: var(--accent); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .kpi-value { font-size: 20px; font-weight: 500; color: var(--text-primary); }
+  .kpi-sub { font-size: 12px; color: var(--accent); margin-top: 2px; }
+
+  .chart-box {
+    position: relative;
+    height: 220px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 14px 0 8px;
+  }
+
+  /* Modals & Popovers */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    z-index: 900;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 680px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+    .modal-box { border-radius: 20px !important; max-height: 88vh; }
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90dvh;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: 22px 22px 0 0;
+    overflow-y: auto;
+    padding: 18px 18px 24px;
+    box-shadow: var(--shadow);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0;
+  }
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .btn {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #062126;
+  }
+  .btn-secondary {
+    background: var(--bg-btn);
+    color: var(--text-primary);
+  }
+  .btn-danger {
+    background: rgba(242, 139, 130, 0.16);
+    color: var(--danger);
+  }
+
+  /* Dropdown Menu */
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .menu-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    padding: 12px 10px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .menu-item:hover { background: var(--bg-btn); }
+  .menu-item.danger { color: var(--danger); }
+  .menu-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  /* Calendar Grid */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  .cal-dow {
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+    font-weight: 500;
+  }
+  .cal-day {
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-day:hover { background: var(--bg-btn); }
+  .cal-day.selected {
+    background: var(--accent);
+    color: #062126;
+    font-weight: 700;
+  }
+  .cal-day.has-data::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .cal-day.selected.has-data::after { background: #062126; }
+  .cal-day.muted { color: var(--text-muted); opacity: 0.45; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 92px;
+    transform: translateX(-50%) translateY(20px);
+    background: #2f3136;
+    color: #f1f3f4;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive desktop side-by-side layout */
+  @media (min-width: 900px) {
+    .tanggal-layout {
+      flex-direction: row-reverse;
+    }
+    .bottom-sheet {
+      width: 410px;
+      height: 100% !important;
+      max-height: 100% !important;
+      margin-top: 0;
+      border-radius: 0;
+      border-right: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .sheet-handle-area { display: none; }
+    .main-fab { right: 26px; bottom: 26px; }
+    .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .scroll-view { max-width: 880px; margin: 0 auto; width: 100%; }
+  }
+</style>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top App Bar -->
+  <header class="top-bar">
+    <h1 class="top-title">Linimasa</h1>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnCloudToggle" title="Mode Pencadangan Lokal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 2l20 20"/>
+          <path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/>
+          <path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnTopMenu" title="Menu Lainnya">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnCloseReset" title="Kembali ke Hari Utama">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="tanggal" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span>Tanggal</span>
+    </button>
+    <button class="tab-btn" data-tab="perjalanan" role="tab" aria-selected="false">
+      <span>Perjalanan</span>
+    </button>
+    <button class="tab-btn" data-tab="insight" role="tab" aria-selected="false">
+      <span>Insight</span>
+    </button>
+    <button class="tab-btn" data-tab="tempat" role="tab" aria-selected="false">
+      <span>Tempat</span>
+    </button>
+  </nav>
+
+  <!-- Views -->
+  <main class="main-stage">
+    <!-- TAB 1: TANGGAL -->
+    <section class="view-panel active" id="view-tanggal">
+      <div class="tanggal-layout">
+        <div class="map-wrap">
+          <div id="map"></div>
+
+          <div class="pick-banner" id="pickBanner">
+            <span>Ketuk peta untuk menandai titik lokasi baru</span>
+            <button id="btnCancelPick">Batal</button>
+          </div>
+
+          <div class="map-fab-top">
+            <button class="map-circle-btn" id="btnMapAddPin" title="Tambah Pin Manual di Peta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+            </button>
+            <button class="map-circle-btn" id="btnFitBounds" title="Pusatkan Semua Titik">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="map-fab-bottom">
+            <button class="map-circle-btn" id="btnMapLayer" title="Ganti Lapisan Peta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Sheet -->
+        <aside class="bottom-sheet" id="bottomSheet">
+          <div class="sheet-handle-area" id="sheetHandle" title="Geser atau ketuk untuk ubah tinggi">
+            <div class="sheet-handle"></div>
+          </div>
+
+          <div class="date-nav">
+            <button class="icon-btn ghost" id="btnPrevDay" title="Hari Sebelumnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="date-trigger" id="btnOpenCalendar">
+              <span id="currentDateLabel">Jum, 18 Des 2026</span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+            <button class="icon-btn ghost" id="btnNextDay" title="Hari Berikutnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <div class="stats-bar" id="statsBar"></div>
+
+          <div class="timeline-scroll" id="timelineList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: PERJALANAN -->
+    <section class="view-panel" id="view-perjalanan">
+      <div class="scroll-view">
+        <input class="search-input" type="search" id="tripSearch" placeholder="Cari asal, tujuan, atau tanggal..." />
+        <div class="chip-row" id="tripModeChips">
+          <button class="chip active" data-mode="all">Semua</button>
+          <button class="chip" data-mode="motor">Bersepeda motor</button>
+          <button class="chip" data-mode="mobil">Mengemudi</button>
+          <button class="chip" data-mode="jalan">Berjalan kaki</button>
+        </div>
+        <div id="tripListContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INSIGHT -->
+    <section class="view-panel" id="view-insight">
+      <div class="scroll-view">
+        <div class="chip-row" id="insightRangeChips">
+          <button class="chip active" data-range="all">Semua Data</button>
+          <button class="chip" data-range="month">Desember 2026</button>
+          <button class="chip" data-range="day">Hari Terpilih</button>
+        </div>
+        <div class="kpi-grid" id="insightKpis"></div>
+        <div class="card">
+          <div class="section-label" style="margin-top:0">Jarak per Moda Transportasi (km)</div>
+          <div class="chart-box"><canvas id="chartModes"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-label" style="margin-top:0">Kunjungan per Kategori Tempat</div>
+          <div class="chart-box"><canvas id="chartCategories"></canvas></div>
+        </div>
+        <div class="section-label">Tempat Paling Sering Dikunjungi</div>
+        <div id="insightTopPlaces"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEMPAT -->
+    <section class="view-panel" id="view-tempat">
+      <div class="scroll-view">
+        <input class="search-input" type="search" id="placeSearch" placeholder="Cari nama tempat atau alamat..." />
+        <div class="chip-row" id="placeCatChips">
+          <button class="chip active" data-cat="all">Semua</button>
+          <button class="chip" data-cat="shopping">Belanja</button>
+          <button class="chip" data-cat="post">Kantor/Pos</button>
+          <button class="chip" data-cat="health">Kesehatan</button>
+          <button class="chip" data-cat="fuel">SPBU</button>
+          <button class="chip" data-cat="food">Kuliner</button>
+          <button class="chip" data-cat="home">Rumah</button>
+          <button class="chip" data-cat="other">Lainnya</button>
+        </div>
+        <div id="placeListContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Main Floating Pencil Button -->
+  <button class="main-fab" id="btnMainFab" title="Tambah atau Edit Linimasa">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </svg>
+  </button>
+</div>
+
+<!-- Calendar Modal -->
+<div class="modal-backdrop" id="calendarModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Pilih Tanggal</h2>
+      <button class="icon-btn ghost" data-close="calendarModal" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="cal-head">
+      <button class="icon-btn ghost" id="calPrevMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <strong id="calMonthLabel">Desember 2026</strong>
+      <button class="icon-btn ghost" id="calNextMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="calBtnToday">Ke 18 Des 2026</button>
+      <button class="btn btn-primary" data-close="calendarModal">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Quick Action Sheet -->
+<div class="modal-backdrop" id="fabModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Edit Linimasa</h2>
+      <button class="icon-btn ghost" data-close="fabModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="menu-list">
+      <button class="menu-item" id="actAddVisit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Tambah Kunjungan (Titik Lokasi)</span>
+      </button>
+      <button class="menu-item" id="actPickOnMap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Ketuk Peta untuk Tambah Pin Manual</span>
+      </button>
+      <button class="menu-item" id="actAddTrip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+        <span>Tambah Perjalanan (Motor / Mobil / Jalan)</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Visit Editor Modal -->
+<div class="modal-backdrop" id="visitModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="visitModalTitle">Tambah Kunjungan</h2>
+      <button class="icon-btn ghost" data-close="visitModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="visitForm">
+      <input type="hidden" id="visitId" />
+      <div class="field">
+        <label for="visitName">Nama Tempat</label>
+        <input id="visitName" required placeholder="Contoh: Kantorpos Lasehao" />
+      </div>
+      <div class="field">
+        <label for="visitAddress">Alamat Lengkap</label>
+        <input id="visitAddress" placeholder="Contoh: Jl. Poros Ra - Lho, Muna" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="visitCategory">Kategori Ikon</label>
+          <select id="visitCategory">
+            <option value="shopping">Belanja / Minimarket</option>
+            <option value="post">Kantor Pos / Jasa</option>
+            <option value="health">Kesehatan / Puskesmas</option>
+            <option value="fuel">SPBU / BBM</option>
+            <option value="food">Rumah Makan / Kuliner</option>
+            <option value="home">Rumah / Titik Awal</option>
+            <option value="other">Lainnya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="visitTime">Waktu / Keterangan</label>
+          <input id="visitTime" placeholder="10.00 – 10.07" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="visitLat">Latitude</label>
+          <input id="visitLat" type="number" step="any" required />
+        </div>
+        <div class="field">
+          <label for="visitLng">Longitude</label>
+          <input id="visitLng" type="number" step="any" required />
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" id="btnPickCoordFromForm" style="width:100%;margin-bottom:6px">
+        Pilih Koordinat Langsung di Peta
+      </button>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" data-close="visitModal">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Titik</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Trip Editor Modal -->
+<div class="modal-backdrop" id="tripModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="tripModalTitle">Tambah Perjalanan</h2>
+      <button class="icon-btn ghost" data-close="tripModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="tripForm">
+      <input type="hidden" id="tripId" />
+      <div class="field">
+        <label for="tripMode">Moda Transportasi</label>
+        <select id="tripMode">
+          <option value="motor">Bersepeda motor</option>
+          <option value="mobil">Mengemudi</option>
+          <option value="jalan">Berjalan kaki</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="tripDistance">Jarak (km)</label>
+          <input id="tripDistance" type="number" step="0.1" min="0" required placeholder="18" />
+        </div>
+        <div class="field">
+          <label for="tripDuration">Durasi (menit)</label>
+          <input id="tripDuration" type="number" step="1" min="1" required placeholder="28" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="tripTime">Rentang Waktu</label>
+        <input id="tripTime" placeholder="09.32 – 10.00" required />
+      </div>
+      <div class="field">
+        <label for="tripNote">Catatan Rute (opsional)</label>
+        <input id="tripNote" placeholder="Contoh: Via Jl. Poros Raha – Wakuru" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" data-close="tripModal">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Perjalanan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Row Item Options Menu -->
+<div class="modal-backdrop" id="itemMenuModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="itemMenuTitle">Opsi Item</h2>
+      <button class="icon-btn ghost" data-close="itemMenuModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="menu-list" id="itemMenuList"></div>
+  </div>
+</div>
+
+<!-- Top Overflow Menu -->
+<div class="modal-backdrop" id="topMenuModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Pengaturan Linimasa</h2>
+      <button class="icon-btn ghost" data-close="topMenuModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="menu-list">
+      <button class="menu-item" id="menuThemeCycle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="menuThemeLabel">Tema: Mengikuti Sistem</span>
+      </button>
+      <button class="menu-item" id="menuLayerCycle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span id="menuLayerLabel">Peta: Satelit (Hibrid)</span>
+      </button>
+      <button class="menu-item" id="menuExportJson">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Ekspor Backup Data (JSON)</span>
+      </button>
+      <button class="menu-item" id="menuImportJson">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Impor Backup Data (JSON)</span>
+      </button>
+      <button class="menu-item danger" id="menuResetDemo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span>Reset ke Data Awal 18 Des 2026</span>
+      </button>
+    </div>
+    <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+  </div>
+</div>
+
+<!-- Cloud Info / Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title" id="confirmTitle">Konfirmasi</h2>
+      <button class="icon-btn ghost" data-close="confirmModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p id="confirmText" style="margin:0;color:var(--text-secondary);font-size:14px;line-height:1.5"></p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" data-close="confirmModal">Batal</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "linimasa_pwa_data_v1";
+  const PREFS_KEY = "linimasa_pwa_prefs_v1";
+  const DEFAULT_DATE = "2026-12-18";
+
+  const DAYS_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const MONTHS_SHORT_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const MONTHS_LONG_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+  const CATEGORY_META = {
+    post:     { label: "Kantor/Pos", bg: "#b8c7c4", fg: "#1e2928", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>' },
+    shopping: { label: "Belanja",    bg: "#74b9ff", fg: "#092540", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
+    health:   { label: "Kesehatan",  bg: "#d2e8e3", fg: "#12302a", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>' },
+    fuel:     { label: "SPBU",       bg: "#82aaff", fg: "#102147", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M15 9h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0 2-2V8l-3-3"/><line x1="3" y1="11" x2="15" y2="11"/></svg>' },
+    food:     { label: "Kuliner",    bg: "#ff9f43", fg: "#3d1e00", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>' },
+    home:     { label: "Rumah",      bg: "#8d99ae", fg: "#151921", svg: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>' },
+    other:    { label: "Lainnya",    bg: "#a29bfe", fg: "#1e1a4a", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' }
+  };
+
+  const MODE_META = {
+    motor: { label: "Bersepeda motor", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5L10 10h4l2.5 3.5h2"/><path d="M12 10l2-4h3"/></svg>' },
+    mobil: { label: "Mengemudi", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' },
+    jalan: { label: "Berjalan kaki", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 2 2 2 4"/><path d="M9 11l3-3 4 3 2 1"/></svg>' }
+  };
+
+  function getDefaultData() {
+    return {
+      "2026-12-18": [
+        { id: "v1", type: "visit", category: "post", name: "Kantorpos Lasehao", address: "Jl. Poros Ra - Lho, Lamaeo, Kec. Kabawo, Kab. Muna", time: "Pergi pukul 09.32", lat: -5.0079, lng: 122.4993 },
+        { id: "t1", type: "trip", mode: "motor", distance: 18, duration: 28, time: "09.32 – 10.00", note: "Poros Lasehao – Tongkuno" },
+        { id: "v2", type: "visit", category: "shopping", name: "Indomaret Tongkuno No. 125 Muna", address: "RGR9+CW6, Laghontoghe, Kec. Tongkuno, Kab. Muna", time: "10.00 – 10.07", lat: -5.1197, lng: 122.5194 },
+        { id: "t2", type: "trip", mode: "motor", distance: 19, duration: 110, time: "10.07 – 11.57", note: "Menuju jalur selatan Pulau Muna" },
+        { id: "v3", type: "visit", category: "food", name: "Warung Makan Pesisir Baubau", address: "Jl. Yos Sudarso, Kota Baubau, Sulawesi Tenggara", time: "11.57 – 12.40", lat: -5.4530, lng: 122.6120 },
+        { id: "t3", type: "trip", mode: "motor", distance: 7, duration: 18, time: "12.40 – 12.58", note: "Dalam kota Baubau" },
+        { id: "v4", type: "visit", category: "fuel", name: "SPBU Bungi Baubau", address: "Jl. Poros Baubau – Buton, Kec. Bungi, Baubau", time: "12.58 – 13.06", lat: -5.4193, lng: 122.6527 },
+        { id: "t4", type: "trip", mode: "mobil", distance: 12, duration: 22, time: "13.06 – 13.28", note: "Lanjut perjalanan menuju Bungi" },
+        { id: "v5", type: "visit", category: "shopping", name: "Indomaret Poros Anoa Bungi", address: "Jl. Poros Anoa, Kec. Bungi, Kota Baubau", time: "13.28 – 13.42", lat: -5.3703, lng: 122.6814 },
+        { id: "t5", type: "trip", mode: "motor", distance: 46, duration: 125, time: "13.42 – 15.47", note: "Jalur lintas Pulau Buton ke utara" },
+        { id: "v6", type: "visit", category: "health", name: "Puskesmas Kioko", address: "Kec. Kambowa, Kab. Buton Utara, Sulawesi Tenggara", time: "15.47 – 16.30", lat: -5.0275, lng: 122.9150 },
+        { id: "t6", type: "trip", mode: "mobil", distance: 15, duration: 26, time: "16.30 – 16.56", note: "Putar arah jalur selatan" },
+        { id: "v7", type: "visit", category: "shopping", name: "Pasar Sentral Pasarwajo", address: "Kec. Pasarwajo, Kab. Buton, Sulawesi Tenggara", time: "16.56 – 17.20", lat: -5.4050, lng: 122.8422 },
+        { id: "t7", type: "trip", mode: "motor", distance: 10, duration: 15, time: "17.20 – 17.35", note: "Kembali ke titik rumah" },
+        { id: "v8", type: "visit", category: "home", name: "Titik Awal / Rumah Baubau", address: "Kota Baubau, Sulawesi Tenggara", time: "Tiba pukul 17.35", lat: -5.4622, lng: 122.6058 }
+      ],
+      "2026-12-17": [
+        { id: "d17-v1", type: "visit", category: "home", name: "Titik Awal / Rumah Baubau", address: "Kota Baubau, Sulawesi Tenggara", time: "Pergi pukul 08.15", lat: -5.4622, lng: 122.6058 },
+        { id: "d17-t1", type: "trip", mode: "motor", distance: 9, duration: 20, time: "08.15 – 08.35", note: "Menuju Bungi" },
+        { id: "d17-v2", type: "visit", category: "shopping", name: "Indomaret Poros Anoa Bungi", address: "Jl. Poros Anoa, Kec. Bungi, Kota Baubau", time: "08.35 – 08.50", lat: -5.3703, lng: 122.6814 },
+        { id: "d17-t2", type: "trip", mode: "mobil", distance: 21, duration: 35, time: "08.50 – 09.25", note: "Via jalur pesisir ke Pasarwajo" },
+        { id: "d17-v3", type: "visit", category: "food", name: "Kuliner Pasarwajo", address: "Kec. Pasarwajo, Kab. Buton, Sulawesi Tenggara", time: "09.25 – 10.10", lat: -5.4050, lng: 122.8422 }
+      ]
+    };
+  }
+
+  function loadStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function saveStorage(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  let state = {
+    data: loadStorage(STORAGE_KEY, null) || getDefaultData(),
+    prefs: loadStorage(PREFS_KEY, { theme: "system", layer: "satellite" }),
+    currentDate: DEFAULT_DATE,
+    activeTab: "tanggal",
+    calYear: 2026,
+    calMonth: 11, // December (0-indexed)
+    selectedItemId: null,
+    pickMode: false,
+    returnToVisitForm: false,
+    tripFilterMode: "all",
+    placeFilterCat: "all",
+    insightRange: "all",
+    pendingConfirm: null
+  };
+
+  let map = null;
+  let layerGroupBase = null;
+  let markersLayer = null;
+  let routeLayer = null;
+  let chartModes = null;
+  let chartCategories = null;
+  let sheetState = 1; // 0 compact, 1 mid, 2 full
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  function uid(prefix) {
+    return prefix + "_" + Math.random().toString(36).slice(2, 9);
+  }
+
+  function formatDuration(mins) {
+    mins = Math.round(Number(mins) || 0);
+    if (mins < 60) return `${mins} mnt`;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m === 0 ? `${h} jam` : `${h} jam ${m} mnt`;
+  }
+
+  function formatKm(km) {
+    const v = Number(km) || 0;
+    return Number.isInteger(v) ? `${v} km` : `${v.toFixed(1).replace(".", ",")} km`;
+  }
+
+  function formatDateID(iso) {
+    const parts = iso.split("-").map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    return `${DAYS_ID[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT_ID[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function shiftDate(iso, delta) {
+    const parts = iso.split("-").map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    d.setDate(d.getDate() + delta);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function getDayItems(dateStr) {
+    return state.data[dateStr] || [];
+  }
+
+  function saveData() {
+    saveStorage(STORAGE_KEY, state.data);
+  }
+
+  function savePrefs() {
+    saveStorage(PREFS_KEY, state.prefs);
+  }
+
+  /* Theme handling (system / dark / light) */
+  const sysDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : { matches: true, addEventListener: () => {} };
+  function applyTheme() {
+    let resolved = state.prefs.theme;
+    if (resolved === "system") {
+      resolved = sysDarkQuery.matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", resolved);
+    const meta = $("metaThemeColor");
+    if (meta) meta.setAttribute("content", resolved === "dark" ? "#131314" : "#ffffff");
+    const names = { system: "Mengikuti Sistem", dark: "Gelap", light: "Terang" };
+    $("menuThemeLabel").textContent = "Tema: " + (names[state.prefs.theme] || "Mengikuti Sistem");
+    if (state.activeTab === "insight") renderInsight();
+  }
+  if (sysDarkQuery.addEventListener) {
+    sysDarkQuery.addEventListener("change", () => {
+      if (state.prefs.theme === "system") applyTheme();
+    });
+  }
+
+  /* Map setup with keyless ArcGIS tiles (z/y/x) */
+  function initMap() {
+    map = L.map("map", {
+      center: [-5.25, 122.65],
+      zoom: 10,
+      zoomControl: false,
+      attributionControl: true
+    });
+    layerGroupBase = L.layerGroup().addTo(map);
+    routeLayer = L.layerGroup().addTo(map);
+    markersLayer = L.layerGroup().addTo(map);
+    applyMapLayer();
+
+    map.on("click", (e) => {
+      if (!state.pickMode) return;
+      const lat = Number(e.latlng.lat.toFixed(5));
+      const lng = Number(e.latlng.lng.toFixed(5));
+      setPickMode(false);
+      $("visitLat").value = lat;
+      $("visitLng").value = lng;
+      if (!state.returnToVisitForm) {
+        openVisitModal(null, { lat, lng });
+      } else {
+        state.returnToVisitForm = false;
+        openModal("visitModal");
+      }
+      showToast(`Koordinat dipilih: ${lat}, ${lng}`);
+    });
+  }
+
+  function applyMapLayer() {
+    if (!layerGroupBase) return;
+    layerGroupBase.clearLayers();
+    const layer = state.prefs.layer || "satellite";
+    if (layer === "satellite") {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Esri World Imagery"
+      }).addTo(layerGroupBase);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        opacity: 0.92
+      }).addTo(layerGroupBase);
+      $("menuLayerLabel").textContent = "Peta: Satelit (Hibrid)";
+    } else if (layer === "dark") {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 16,
+        attribution: "Esri Dark Gray"
+      }).addTo(layerGroupBase);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 16
+      }).addTo(layerGroupBase);
+      $("menuLayerLabel").textContent = "Peta: Gelap";
+    } else {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Esri Street Map"
+      }).addTo(layerGroupBase);
+      $("menuLayerLabel").textContent = "Peta: Jalan";
+    }
+  }
+
+  function setPickMode(active) {
+    state.pickMode = active;
+    $("pickBanner").classList.toggle("show", active);
+    $("btnMapAddPin").classList.toggle("active", active);
+    if (map) {
+      map.getContainer().style.cursor = active ? "crosshair" : "";
+    }
+  }
+
+  function renderMapAndRoute(shouldFit = true) {
+    if (!map) return;
+    routeLayer.clearLayers();
+    markersLayer.clearLayers();
+
+    const items = getDayItems(state.currentDate);
+    const visits = items.filter((i) => i.type === "visit" && isFinite(i.lat) && isFinite(i.lng));
+    const latlngs = visits.map((v) => [Number(v.lat), Number(v.lng)]);
+
+    // Draw connecting route polyline
+    if (latlngs.length >= 2) {
+      L.polyline(latlngs, {
+        color: "#1c1275",
+        weight: 8,
+        opacity: 0.72,
+        lineJoin: "round",
+        lineCap: "round"
+      }).addTo(routeLayer);
+      L.polyline(latlngs, {
+        color: "#4328f5",
+        weight: 4.5,
+        opacity: 0.96,
+        lineJoin: "round",
+        lineCap: "round"
+      }).addTo(routeLayer);
+
+      // Draw transport mode badges on midpoints
+      let visitIndex = 0;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (it.type === "visit") {
+          visitIndex++;
+        } else if (it.type === "trip") {
+          const prevV = visits[visitIndex - 1];
+          const nextV = visits[visitIndex];
+          if (prevV && nextV) {
+            const midLat = (Number(prevV.lat) + Number(nextV.lat)) / 2;
+            const midLng = (Number(prevV.lng) + Number(nextV.lng)) / 2;
+            const meta = MODE_META[it.mode] || MODE_META.motor;
+            const icon = L.divIcon({
+              className: "",
+              html: `<div class="mode-badge-map" title="${meta.label} · ${formatKm(it.distance)}">${meta.svg}</div>`,
+              iconSize: [22, 22],
+              iconAnchor: [11, 11]
+            });
+            L.marker([midLat, midLng], { icon, interactive: true }).on("click", () => {
+              state.selectedItemId = it.id;
+              renderTimeline();
+            }).addTo(routeLayer);
+          }
+        }
+      }
+    }
+
+    // Draw pin markers for visits
+    visits.forEach((v) => {
+      const meta = CATEGORY_META[v.category] || CATEGORY_META.other;
+      const isSelected = state.selectedItemId === v.id;
+      const icon = L.divIcon({
+        className: "pin-marker-outer",
+        html: `<div class="pin-circle${isSelected ? " selected" : ""}" style="background:${meta.bg};color:${meta.fg}">${meta.svg}</div>`,
+        iconSize: [32, 38],
+        iconAnchor: [16, 36]
+      });
+      const marker = L.marker([Number(v.lat), Number(v.lng)], { icon }).addTo(markersLayer);
+      marker.bindTooltip(`<strong>${escapeHtml(v.name)}</strong><br/>${escapeHtml(v.time || "")}`, {
+        direction: "top",
+        offset: [0, -30]
+      });
+      marker.on("click", () => {
+        state.selectedItemId = v.id;
+        renderTimeline();
+        renderMapAndRoute(false);
+        const row = document.querySelector(`[data-item-id="${v.id}"]`);
+        if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+
+    if (shouldFit && latlngs.length > 0) {
+      const bounds = L.latLngBounds(latlngs);
+      map.fitBounds(bounds, { padding: [46, 46], maxZoom: 15 });
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* Render Tanggal View */
+  function renderDateHeader() {
+    $("currentDateLabel").textContent = formatDateID(state.currentDate);
+    const items = getDayItems(state.currentDate);
+    let motorKm = 0, motorMin = 0, carKm = 0, carMin = 0, visitCount = 0;
+    items.forEach((it) => {
+      if (it.type === "visit") visitCount++;
+      if (it.type === "trip") {
+        if (it.mode === "motor") { motorKm += Number(it.distance) || 0; motorMin += Number(it.duration) || 0; }
+        if (it.mode === "mobil") { carKm += Number(it.distance) || 0; carMin += Number(it.duration) || 0; }
+      }
+    });
+    $("statsBar").innerHTML = `
+      <div class="stat-item">
+        ${MODE_META.motor.svg}
+        <div class="stat-text"><strong>${formatKm(motorKm)}</strong><span>${formatDuration(motorMin)}</span></div>
+      </div>
+      <div class="stat-item">
+        ${MODE_META.mobil.svg}
+        <div class="stat-text"><strong>${formatKm(carKm)}</strong><span>${formatDuration(carMin)}</span></div>
+      </div>
+      <div class="stat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div class="stat-text"><strong>${visitCount} kunjungan</strong><span></span></div>
+      </div>
+    `;
+  }
+
+  function renderTimeline() {
+    renderDateHeader();
+    const list = $("timelineList");
+    const items = getDayItems(state.currentDate);
+    if (!items.length) {
+      list.innerHTML = `
+        <div class="timeline-empty">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          <p>Belum ada catatan lokasi untuk tanggal ini.</p>
+          <button class="btn btn-primary" id="btnEmptyAdd" style="max-width:240px;margin:0 auto">+ Tambah Kunjungan</button>
+        </div>
+      `;
+      const btn = $("btnEmptyAdd");
+      if (btn) btn.addEventListener("click", () => openVisitModal(null));
+      return;
+    }
+
+    list.innerHTML = items.map((it) => {
+      const hl = state.selectedItemId === it.id ? " highlighted" : "";
+      if (it.type === "visit") {
+        const meta = CATEGORY_META[it.category] || CATEGORY_META.other;
+        return `
+          <div class="tl-row${hl}" data-item-id="${it.id}">
+            <div class="tl-node-col">
+              <div class="tl-icon" style="background:${meta.bg};color:${meta.fg}">${meta.svg}</div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-title">${escapeHtml(it.name)}</div>
+              <div class="tl-sub">${escapeHtml(it.address || `${it.lat}, ${it.lng}`)}</div>
+              <div class="tl-time">${escapeHtml(it.time || "Kunjungan tersimpan")}</div>
+            </div>
+            <button class="icon-btn ghost" data-menu-id="${it.id}" title="Opsi">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+          </div>
+        `;
+      } else {
+        const meta = MODE_META[it.mode] || MODE_META.motor;
+        return `
+          <div class="tl-row${hl}" data-item-id="${it.id}">
+            <div class="tl-node-col">
+              <div class="tl-icon trip">${meta.svg}</div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-title">${meta.label}</div>
+              <div class="tl-sub">${formatKm(it.distance)} · ${formatDuration(it.duration)}${it.note ? " · " + escapeHtml(it.note) : ""}</div>
+              <div class="tl-time">${escapeHtml(it.time || "")}</div>
+            </div>
+            <button class="icon-btn ghost" data-menu-id="${it.id}" title="Opsi">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+          </div>
+        `;
+      }
+    }).join("");
+
+    list.querySelectorAll(".tl-row").forEach((row) => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("[data-menu-id]")) return;
+        const id = row.getAttribute("data-item-id");
+        state.selectedItemId = id;
+        const item = getDayItems(state.currentDate).find((x) => x.id === id);
+        renderTimeline();
+        if (item && item.type === "visit" && map) {
+          map.setView([Number(item.lat), Number(item.lng)], Math.max(map.getZoom(), 13), { animate: true });
+          renderMapAndRoute(false);
+        }
+      });
+    });
+
+    list.querySelectorAll("[data-menu-id]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openItemMenu(btn.getAttribute("data-menu-id"));
+      });
+    });
+  }
+
+  /* Tab 2: Perjalanan */
+  function renderTrips() {
+    const q = ($("tripSearch").value || "").toLowerCase().trim();
+    const container = $("tripListContainer");
+    const rows = [];
+    Object.keys(state.data).sort().reverse().forEach((dateStr) => {
+      const items = state.data[dateStr] || [];
+      items.forEach((it, idx) => {
+        if (it.type !== "trip") return;
+        if (state.tripFilterMode !== "all" && it.mode !== state.tripFilterMode) return;
+        const prev = items.slice(0, idx).reverse().find((x) => x.type === "visit");
+        const next = items.slice(idx + 1).find((x) => x.type === "visit");
+        const fromName = prev ? prev.name : "Titik awal";
+        const toName = next ? next.name : "Tujuan";
+        const hay = `${fromName} ${toName} ${dateStr} ${it.note || ""} ${formatDateID(dateStr)}`.toLowerCase();
+        if (q && !hay.includes(q)) return;
+        rows.push({ dateStr, it, fromName, toName });
+      });
+    });
+
+    if (!rows.length) {
+      container.innerHTML = `<div class="timeline-empty"><p>Tidak ada perjalanan yang cocok.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = rows.map(({ dateStr, it, fromName, toName }) => {
+      const meta = MODE_META[it.mode] || MODE_META.motor;
+      return `
+        <div class="card card-clickable" data-jump-date="${dateStr}" data-jump-id="${it.id}">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="tl-icon trip">${meta.svg}</div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-secondary)">
+                <span>${formatDateID(dateStr)}</span>
+                <span>${escapeHtml(it.time || "")}</span>
+              </div>
+              <div style="font-size:15px;font-weight:500;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                ${escapeHtml(fromName)} → ${escapeHtml(toName)}
+              </div>
+              <div style="font-size:13px;color:var(--accent)">${meta.label} · ${formatKm(it.distance)} · ${formatDuration(it.duration)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-jump-date]").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.currentDate = el.getAttribute("data-jump-date");
+        state.selectedItemId = el.getAttribute("data-jump-id");
+        switchTab("tanggal");
+      });
+    });
+  }
+
+  /* Tab 3: Insight */
+  function renderInsight() {
+    let dates = Object.keys(state.data);
+    if (state.insightRange === "month") dates = dates.filter((d) => d.startsWith("2026-12"));
+    if (state.insightRange === "day") dates = [state.currentDate];
+
+    let totalKm = 0, totalMin = 0, totalVisits = 0;
+    const byMode = { motor: 0, mobil: 0, jalan: 0 };
+    const byCat = {};
+    const placeCounts = {};
+
+    dates.forEach((d) => {
+      (state.data[d] || []).forEach((it) => {
+        if (it.type === "trip") {
+          const km = Number(it.distance) || 0;
+          totalKm += km;
+          totalMin += Number(it.duration) || 0;
+          byMode[it.mode] = (byMode[it.mode] || 0) + km;
+        } else if (it.type === "visit") {
+          totalVisits++;
+          byCat[it.category] = (byCat[it.category] || 0) + 1;
+          placeCounts[it.name] = (placeCounts[it.name] || 0) + 1;
+        }
+      });
+    });
+
+    $("insightKpis").innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Total Jarak</div>
+        <div class="kpi-value">${formatKm(totalKm)}</div>
+        <div class="kpi-sub">${dates.length} hari tercatat</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Waktu Perjalanan</div>
+        <div class="kpi-value">${formatDuration(totalMin)}</div>
+        <div class="kpi-sub">Semua moda</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Kunjungan</div>
+        <div class="kpi-value">${totalVisits}</div>
+        <div class="kpi-sub">${Object.keys(placeCounts).length} tempat unik</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rata-rata / Hari</div>
+        <div class="kpi-value">${formatKm(dates.length ? totalKm / dates.length : 0)}</div>
+        <div class="kpi-sub">${dates.length ? (totalVisits / dates.length).toFixed(1) : "0"} kunjungan/hari</div>
+      </div>
+    `;
+
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const tickColor = isDark ? "#9aa0a6" : "#5f6368";
+    const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+
+    if (chartModes) chartModes.destroy();
+    const ctxModes = $("chartModes").getContext("2d");
+    chartModes = new Chart(ctxModes, {
+      type: "bar",
+      data: {
+        labels: ["Bersepeda motor", "Mengemudi", "Berjalan kaki"],
+        datasets: [{
+          label: "Jarak (km)",
+          data: [byMode.motor, byMode.mobil, byMode.jalan],
+          backgroundColor: ["#56c2d6", "#7b8cff", "#81c995"],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: tickColor }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
+        }
+      }
+    });
+
+    if (chartCategories) chartCategories.destroy();
+    const catKeys = Object.keys(byCat);
+    const ctxCat = $("chartCategories").getContext("2d");
+    chartCategories = new Chart(ctxCat, {
+      type: "doughnut",
+      data: {
+        labels: catKeys.map((k) => (CATEGORY_META[k] || CATEGORY_META.other).label),
+        datasets: [{
+          data: catKeys.map((k) => byCat[k]),
+          backgroundColor: catKeys.map((k) => (CATEGORY_META[k] || CATEGORY_META.other).bg),
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { color: tickColor, boxWidth: 12 } }
+        }
+      }
+    });
+
+    const top = Object.entries(placeCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    $("insightTopPlaces").innerHTML = top.length
+      ? top.map(([name, count]) => `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px">
+            <span style="font-size:14.5px;font-weight:500">${escapeHtml(name)}</span>
+            <span style="font-size:12.5px;color:var(--accent)">${count}× kunjungan</span>
+          </div>
+        `).join("")
+      : `<div class="timeline-empty"><p>Belum ada kunjungan.</p></div>`;
+  }
+
+  /* Tab 4: Tempat */
+  function renderPlaces() {
+    const q = ($("placeSearch").value || "").toLowerCase().trim();
+    const mapPlaces = new Map();
+    Object.keys(state.data).sort().reverse().forEach((d) => {
+      (state.data[d] || []).forEach((it) => {
+        if (it.type !== "visit") return;
+        const key = it.name.toLowerCase();
+        if (!mapPlaces.has(key)) {
+          mapPlaces.set(key, { ...it, count: 1, lastDate: d });
+        } else {
+          mapPlaces.get(key).count++;
+        }
+      });
+    });
+
+    const list = Array.from(mapPlaces.values()).filter((p) => {
+      if (state.placeFilterCat !== "all" && p.category !== state.placeFilterCat) return false;
+      if (q && !`${p.name} ${p.address || ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort((a, b) => b.count - a.count);
+
+    const container = $("placeListContainer");
+    if (!list.length) {
+      container.innerHTML = `<div class="timeline-empty"><p>Tidak ada tempat ditemukan.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = list.map((p) => {
+      const meta = CATEGORY_META[p.category] || CATEGORY_META.other;
+      return `
+        <div class="card card-clickable" data-place-date="${p.lastDate}" data-place-id="${p.id}">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="tl-icon" style="background:${meta.bg};color:${meta.fg}">${meta.svg}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(p.name)}</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(p.address || "")}</div>
+              <div style="font-size:12px;color:var(--accent);margin-top:2px">${meta.label} · ${p.count}× dikunjungi · ${formatDateID(p.lastDate)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-place-date]").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.currentDate = el.getAttribute("data-place-date");
+        state.selectedItemId = el.getAttribute("data-place-id");
+        switchTab("tanggal");
+      });
+    });
+  }
+
+  /* Tab Switching */
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.getAttribute("data-tab") === tab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll(".view-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === "view-" + tab);
+    });
+    if (tab === "tanggal") {
+      renderTimeline();
+      setTimeout(() => {
+        if (map) map.invalidateSize();
+        renderMapAndRoute(true);
+      }, 60);
+    } else if (tab === "perjalanan") {
+      renderTrips();
+    } else if (tab === "insight") {
+      renderInsight();
+    } else if (tab === "tempat") {
+      renderPlaces();
+    }
+  }
+
+  /* Modals helper */
+  function openModal(id) { $(id).classList.add("open"); }
+  function closeModal(id) { $(id).classList.remove("open"); }
+
+  /* Calendar Modal */
+  function renderCalendar() {
+    const y = state.calYear;
+    const m = state.calMonth;
+    $("calMonthLabel").textContent = `${MONTHS_LONG_ID[m]} ${y}`;
+    const grid = $("calGrid");
+    const first = new Date(y, m, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    let html = DAYS_ID.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+    for (let i = 0; i < startDow; i++) {
+      html += `<div class="cal-day muted"></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const selected = iso === state.currentDate ? " selected" : "";
+      const hasData = (state.data[iso] && state.data[iso].length > 0) ? " has-data" : "";
+      html += `<button class="cal-day${selected}${hasData}" data-cal-date="${iso}">${d}</button>`;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll("[data-cal-date]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.currentDate = btn.getAttribute("data-cal-date");
+        state.selectedItemId = null;
+        renderCalendar();
+        renderTimeline();
+        renderMapAndRoute(true);
+        closeModal("calendarModal");
+      });
+    });
+  }
+
+  /* Visit Modal */
+  function openVisitModal(existing = null, presetCoords = null) {
+    $("visitModalTitle").textContent = existing ? "Edit Kunjungan" : "Tambah Kunjungan";
+    $("visitId").value = existing ? existing.id : "";
+    $("visitName").value = existing ? existing.name : "";
+    $("visitAddress").value = existing ? (existing.address || "") : "";
+    $("visitCategory").value = existing ? (existing.category || "other") : "shopping";
+    $("visitTime").value = existing ? (existing.time || "") : "12.00 – 12.15";
+    const fallbackCenter = map ? map.getCenter() : { lat: -5.4622, lng: 122.6058 };
+    $("visitLat").value = existing ? existing.lat : (presetCoords ? presetCoords.lat : Number(fallbackCenter.lat.toFixed(5)));
+    $("visitLng").value = existing ? existing.lng : (presetCoords ? presetCoords.lng : Number(fallbackCenter.lng.toFixed(5)));
+    openModal("visitModal");
+  }
+
+  /* Trip Modal */
+  function openTripModal(existing = null) {
+    $("tripModalTitle").textContent = existing ? "Edit Perjalanan" : "Tambah Perjalanan";
+    $("tripId").value = existing ? existing.id : "";
+    $("tripMode").value = existing ? (existing.mode || "motor") : "motor";
+    $("tripDistance").value = existing ? existing.distance : "";
+    $("tripDuration").value = existing ? existing.duration : "";
+    $("tripTime").value = existing ? (existing.time || "") : "10.00 – 10.25";
+    $("tripNote").value = existing ? (existing.note || "") : "";
+    if (!existing) {
+      // Auto-estimate distance from last two visits if available
+      const visits = getDayItems(state.currentDate).filter((x) => x.type === "visit");
+      if (visits.length >= 2) {
+        const a = visits[visits.length - 2], b = visits[visits.length - 1];
+        const est = Math.max(1, Math.round(haversineKm(a.lat, a.lng, b.lat, b.lng)));
+        $("tripDistance").value = est;
+        $("tripDuration").value = Math.max(5, Math.round(est * 2.2));
+      } else {
+        $("tripDistance").value = 5;
+        $("tripDuration").value = 15;
+      }
+    }
+    openModal("tripModal");
+  }
+
+  /* Item Overflow Menu */
+  function openItemMenu(id) {
+    const items = getDayItems(state.currentDate);
+    const idx = items.findIndex((x) => x.id === id);
+    if (idx === -1) return;
+    const item = items[idx];
+    $("itemMenuTitle").textContent = item.type === "visit" ? item.name : (MODE_META[item.mode]?.label || "Perjalanan");
+    const list = $("itemMenuList");
+    const buttons = [];
+    if (item.type === "visit") {
+      buttons.push({ label: "Lihat di Peta", icon: "pin", action: () => { switchTab("tanggal"); map.setView([Number(item.lat), Number(item.lng)], 15); } });
+    }
+    buttons.push({ label: "Edit Detail", icon: "edit", action: () => item.type === "visit" ? openVisitModal(item) : openTripModal(item) });
+    if (idx > 0) buttons.push({ label: "Pindahkan ke Atas", icon: "up", action: () => moveItem(idx, -1) });
+    if (idx < items.length - 1) buttons.push({ label: "Pindahkan ke Bawah", icon: "down", action: () => moveItem(idx, 1) });
+    buttons.push({ label: "Hapus Item", icon: "del", danger: true, action: () => deleteItem(id) });
+
+    list.innerHTML = buttons.map((b, i) => `
+      <button class="menu-item${b.danger ? " danger" : ""}" data-act-i="${i}">
+        <span>${escapeHtml(b.label)}</span>
+      </button>
+    `).join("");
+    list.querySelectorAll("[data-act-i]").forEach((el) => {
+      el.addEventListener("click", () => {
+        closeModal("itemMenuModal");
+        buttons[Number(el.getAttribute("data-act-i"))].action();
+      });
+    });
+    openModal("itemMenuModal");
+  }
+
+  function moveItem(idx, delta) {
+    const items = state.data[state.currentDate];
+    if (!items) return;
+    const target = idx + delta;
+    if (target < 0 || target >= items.length) return;
+    const tmp = items[idx];
+    items[idx] = items[target];
+    items[target] = tmp;
+    saveData();
+    renderTimeline();
+    renderMapAndRoute(false);
+  }
+
+  function deleteItem(id) {
+    const items = state.data[state.currentDate];
+    if (!items) return;
+    state.data[state.currentDate] = items.filter((x) => x.id !== id);
+    if (state.data[state.currentDate].length === 0) delete state.data[state.currentDate];
+    saveData();
+    renderTimeline();
+    renderMapAndRoute(true);
+    showToast("Item dihapus dari linimasa");
+  }
+
+  function openConfirm(title, text, onOk) {
+    $("confirmTitle").textContent = title;
+    $("confirmText").textContent = text;
+    state.pendingConfirm = onOk;
+    openModal("confirmModal");
+  }
+
+  /* Bottom Sheet drag / tap toggle */
+  function setupSheetDrag() {
+    const handle = $("sheetHandle");
+    const sheet = $("bottomSheet");
+    const heights = ["26%", "48%", "82%"];
+    let startY = 0, startH = 0, dragging = false;
+
+    handle.addEventListener("click", () => {
+      if (dragging) return;
+      sheetState = (sheetState + 1) % 3;
+      sheet.style.height = heights[sheetState];
+      setTimeout(() => map && map.invalidateSize(), 240);
+    });
+
+    const onStart = (y) => {
+      startY = y;
+      startH = sheet.getBoundingClientRect().height;
+      sheet.classList.add("dragging");
+      dragging = false;
+    };
+    const onMove = (y) => {
+      const dy = startY - y;
+      if (Math.abs(dy) > 4) dragging = true;
+      const parentH = sheet.parentElement.getBoundingClientRect().height;
+      const next = Math.max(150, Math.min(parentH * 0.88, startH + dy));
+      sheet.style.height = `${next}px`;
+    };
+    const onEnd = () => {
+      sheet.classList.remove("dragging");
+      if (map) map.invalidateSize();
+      setTimeout(() => { dragging = false; }, 50);
+    };
+
+    handle.addEventListener("touchstart", (e) => onStart(e.touches[0].clientY), { passive: true });
+    handle.addEventListener("touchmove", (e) => onMove(e.touches[0].clientY), { passive: true });
+    handle.addEventListener("touchend", onEnd);
+  }
+
+  /* Bind all controls */
+  function bindEvents() {
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Top bar buttons
+    $("btnCloudToggle").addEventListener("click", () => {
+      showToast("Penyimpanan aktif secara lokal (offline-ready di perangkat)");
+    });
+    $("btnTopMenu").addEventListener("click", () => openModal("topMenuModal"));
+    $("btnCloseReset").addEventListener("click", () => {
+      state.currentDate = DEFAULT_DATE;
+      state.selectedItemId = null;
+      setPickMode(false);
+      switchTab("tanggal");
+      showToast("Kembali ke tampilan 18 Des 2026");
+    });
+
+    // Map buttons
+    $("btnMapAddPin").addEventListener("click", () => {
+      state.returnToVisitForm = false;
+      setPickMode(!state.pickMode);
+      if (state.pickMode) showToast("Ketuk peta untuk menambah pin lokasi");
+    });
+    $("btnCancelPick").addEventListener("click", () => setPickMode(false));
+    $("btnFitBounds").addEventListener("click", () => renderMapAndRoute(true));
+    $("btnMapLayer").addEventListener("click", () => {
+      const order = ["satellite", "dark", "street"];
+      const next = order[(order.indexOf(state.prefs.layer) + 1) % order.length];
+      state.prefs.layer = next;
+      savePrefs();
+      applyMapLayer();
+      showToast($("menuLayerLabel").textContent);
+    });
+
+    // Date navigation
+    $("btnPrevDay").addEventListener("click", () => {
+      state.currentDate = shiftDate(state.currentDate, -1);
+      state.selectedItemId = null;
+      renderTimeline();
+      renderMapAndRoute(true);
+    });
+    $("btnNextDay").addEventListener("click", () => {
+      state.currentDate = shiftDate(state.currentDate, 1);
+      state.selectedItemId = null;
+      renderTimeline();
+      renderMapAndRoute(true);
+    });
+    $("btnOpenCalendar").addEventListener("click", () => {
+      const p = state.currentDate.split("-").map(Number);
+      state.calYear = p[0];
+      state.calMonth = p[1] - 1;
+      renderCalendar();
+      openModal("calendarModal");
+    });
+    $("calPrevMonth").addEventListener("click", () => {
+      state.calMonth--;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      renderCalendar();
+    });
+    $("calNextMonth").addEventListener("click", () => {
+      state.calMonth++;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    });
+    $("calBtnToday").addEventListener("click", () => {
+      state.currentDate = DEFAULT_DATE;
+      state.calYear = 2026;
+      state.calMonth = 11;
+      renderCalendar();
+      renderTimeline();
+      renderMapAndRoute(true);
+      closeModal("calendarModal");
+    });
+
+    // Main Pencil FAB
+    $("btnMainFab").addEventListener("click", () => openModal("fabModal"));
+    $("actAddVisit").addEventListener("click", () => { closeModal("fabModal"); openVisitModal(null); });
+    $("actAddTrip").addEventListener("click", () => { closeModal("fabModal"); openTripModal(null); });
+    $("actPickOnMap").addEventListener("click", () => {
+      closeModal("fabModal");
+      switchTab("tanggal");
+      state.returnToVisitForm = false;
+      setPickMode(true);
+      showToast("Ketuk peta untuk menandai titik lokasi baru");
+    });
+
+    // Pick coord from inside visit modal
+    $("btnPickCoordFromForm").addEventListener("click", () => {
+      closeModal("visitModal");
+      switchTab("tanggal");
+      state.returnToVisitForm = true;
+      setPickMode(true);
+      showToast("Ketuk lokasi di peta untuk mengisi koordinat");
+    });
+
+    // Forms
+    $("visitForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = $("visitId").value;
+      const obj = {
+        id: id || uid("v"),
+        type: "visit",
+        name: $("visitName").value.trim(),
+        address: $("visitAddress").value.trim(),
+        category: $("visitCategory").value,
+        time: $("visitTime").value.trim(),
+        lat: Number($("visitLat").value),
+        lng: Number($("visitLng").value)
+      };
+      if (!state.data[state.currentDate]) state.data[state.currentDate] = [];
+      if (id) {
+        const idx = state.data[state.currentDate].findIndex((x) => x.id === id);
+        if (idx !== -1) state.data[state.currentDate][idx] = obj;
+      } else {
+        state.data[state.currentDate].push(obj);
+      }
+      state.selectedItemId = obj.id;
+      saveData();
+      closeModal("visitModal");
+      renderTimeline();
+      renderMapAndRoute(true);
+      showToast(id ? "Kunjungan diperbarui" : "Titik lokasi ditambahkan");
+    });
+
+    $("tripForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = $("tripId").value;
+      const obj = {
+        id: id || uid("t"),
+        type: "trip",
+        mode: $("tripMode").value,
+        distance: Number($("tripDistance").value) || 0,
+        duration: Number($("tripDuration").value) || 0,
+        time: $("tripTime").value.trim(),
+        note: $("tripNote").value.trim()
+      };
+      if (!state.data[state.currentDate]) state.data[state.currentDate] = [];
+      if (id) {
+        const idx = state.data[state.currentDate].findIndex((x) => x.id === id);
+        if (idx !== -1) state.data[state.currentDate][idx] = obj;
+      } else {
+        state.data[state.currentDate].push(obj);
+      }
+      state.selectedItemId = obj.id;
+      saveData();
+      closeModal("tripModal");
+      renderTimeline();
+      renderMapAndRoute(false);
+      showToast(id ? "Perjalanan diperbarui" : "Perjalanan ditambahkan");
+    });
+
+    // Overflow menu actions
+    $("menuThemeCycle").addEventListener("click", () => {
+      const order = ["system", "dark", "light"];
+      state.prefs.theme = order[(order.indexOf(state.prefs.theme) + 1) % order.length];
+      savePrefs();
+      applyTheme();
+      showToast($("menuThemeLabel").textContent);
+    });
+    $("menuLayerCycle").addEventListener("click", () => {
+      $("btnMapLayer").click();
+    });
+    $("menuExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "linimasa-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      closeModal("topMenuModal");
+      showToast("Backup JSON diunduh");
+    });
+    $("menuImportJson").addEventListener("click", () => {
+      $("importFileInput").click();
+    });
+    $("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed === "object" && parsed !== null) {
+            state.data = parsed;
+            saveData();
+            closeModal("topMenuModal");
+            switchTab("tanggal");
+            showToast("Data backup berhasil diimpor");
+          } else {
+            showToast("Format file JSON tidak valid");
+          }
+        } catch (err) {
+          showToast("Gagal membaca file JSON");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    $("menuResetDemo").addEventListener("click", () => {
+      closeModal("topMenuModal");
+      openConfirm("Reset Data Awal?", "Semua titik yang Anda tambahkan atau ubah akan diganti dengan data awal Jum, 18 Des 2026.", () => {
+        state.data = getDefaultData();
+        state.currentDate = DEFAULT_DATE;
+        state.selectedItemId = null;
+        saveData();
+        switchTab("tanggal");
+        showToast("Data direset ke awal");
+      });
+    });
+
+    // Confirm button
+    $("confirmOkBtn").addEventListener("click", () => {
+      const fn = state.pendingConfirm;
+      state.pendingConfirm = null;
+      closeModal("confirmModal");
+      if (fn) fn();
+    });
+
+    // Filters
+    $("tripSearch").addEventListener("input", renderTrips);
+    $("tripModeChips").querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        $("tripModeChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        state.tripFilterMode = c.getAttribute("data-mode");
+        renderTrips();
+      });
+    });
+
+    $("insightRangeChips").querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        $("insightRangeChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        state.insightRange = c.getAttribute("data-range");
+        renderInsight();
+      });
+    });
+
+    $("placeSearch").addEventListener("input", renderPlaces);
+    $("placeCatChips").querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        $("placeCatChips").querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        state.placeFilterCat = c.getAttribute("data-cat");
+        renderPlaces();
+      });
+    });
+
+    // Modal close buttons & backdrop click
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+    });
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd) bd.classList.remove("open");
+      });
+    });
+
+    setupSheetDrag();
+  }
+
+  /* Boot */
+  window.addEventListener("DOMContentLoaded", () => {
+    applyTheme();
+    initMap();
+    bindEvents();
+    renderTimeline();
+    renderMapAndRoute(true);
+  });
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  });
+}
+</script>
+</body>
+</html>
